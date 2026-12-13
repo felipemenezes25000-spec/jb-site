@@ -5,7 +5,8 @@ Metas de produção, não promessas de posição, citação ou receita.
 ## P0 — antes ou logo depois do deploy
 
 - [ ] Revisão técnica humana dos 17 blocos "resumo" das fichas (`conteudo-equipamentos.json`).
-- [ ] Search Console e Bing: verificar, enviar sitemap, inspecionar as páginas novas (`EXTERNAL-SETUP.md`).
+- [x] Search Console e Bing verificados, sitemaps enviados, IndexNow com 202 (13/12/2026).
+- [ ] Pedir indexação no Search Console das 9 páginas restantes quando a cota diária voltar (`EXTERNAL-SETUP.md`).
 - [ ] Rodar a bateria completa (`pnpm validacao:final` ou CI) e conferir o domínio real (`RELEASE-AND-ROLLBACK.md`).
 - [ ] Corrigir o telefone desativado na lista da Airmed e a duplicata na EVOXX.
 - [x] Soft 404 em `/central-tecnica/[slug]` e `/cases/[slug]` inexistentes: resolvido em 13/12/2026 no `src/proxy.ts`, que pergunta a `/api/publicacoes/existe` antes do streaming e reescreve para o 404 do site. Conferir em produção depois do deploy.

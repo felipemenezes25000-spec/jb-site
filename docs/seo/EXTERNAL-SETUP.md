@@ -1,12 +1,21 @@
-# Configurações externas pendentes
+# Configurações externas
 
-Nenhuma destas ações foi executada pelo agente: todas dependem de conta, acesso ou decisão do dono.
+## Feito em 13/12/2026 (conta Google e Microsoft do dono, felipemenezes25000@gmail.com)
+
+| Ferramenta | O que foi feito | Situação |
+|---|---|---|
+| Google Search Console | Propriedade **prefixo de URL** `https://www.jbsolucoesodontologicas.com.br/`, verificada pela metatag `google-site-verification` (layout raiz). Sitemap `sitemap.xml` enviado. Reindexação da home solicitada. | `/sobre` e as demais: cota diária de pedidos de indexação excedida na conta; seguem pelo sitemap. Pedir de novo nos próximos dias: `/sobre`, `/contato`, `/orcamento`, `/infraestrutura-odontologica`, `/assistencia-autorizada-evoxx`, `/autoclave`, `/compressor`, `/cadeira-odontologica`, `/bomba-de-vacuo` |
+| Bing Webmaster Tools | Site `https://www.jbsolucoesodontologicas.com.br/` adicionado e verificado pela metatag `msvalidate.01`. Sitemap enviado (em processamento). | ok |
+| IndexNow | Chave pública em `src/lib/indexnow.ts`, servida em `/indexnow-chave.txt`. As 25 URLs do sitemap enviadas (`pnpm indexnow --sitemap --enviar`): resposta **202 Accepted**. | ok; reenviar só URLs que mudarem |
+
+Não removam as duas metatags do `src/app/layout.tsx`: elas mantêm as propriedades verificadas. Propriedade de **domínio** (cobre http, sem www e subdomínios) exige registro TXT no DNS do Registro.br, que só o dono acessa.
+
+## Pendentes
 
 | Ferramenta | Passo a passo | Como validar |
 |---|---|---|
-| **Google Search Console** | Propriedade de domínio `jbsolucoesodontologicas.com.br` (verificação por DNS TXT). Enviar `https://www.jbsolucoesodontologicas.com.br/sitemap.xml`. Inspecionar `/`, `/autoclave`, `/compressor`, `/sobre`, `/infraestrutura-odontologica` e pedir indexação das páginas novas. | Relatório de páginas sem erro; sitemap "Sucesso" |
-| **Bing Webmaster Tools** | Importar do Search Console ou verificar por DNS. Enviar o sitemap. Conferir os relatórios de desempenho e, se disponíveis na conta, os de citações em IA (Copilot). | Sitemap processado; URLs no índice |
-| **IndexNow** (opcional) | Gerar uma chave (8–128 caracteres: letras, números, hífen) e criar `INDEXNOW_KEY` na Vercel (Production). Depois do deploy, `https://www…/indexnow-chave.txt` deve responder a chave. Avisar só URLs novas ou alteradas: `INDEXNOW_KEY=… pnpm indexnow --sitemap` (prévia) e `--enviar`. | Resposta 200/202 do `api.indexnow.org` |
+| **Google Search Console** | Pedir indexação das 9 páginas listadas acima quando a cota voltar (cerca de 10 por dia). Opcional: propriedade de domínio por TXT no Registro.br. Acompanhar Páginas e Sitemaps. | Sitemap "Sucesso"; páginas indexadas |
+| **Bing Webmaster Tools** | Acompanhar o processamento do sitemap; relatórios de desempenho e de IA (Copilot), se disponíveis. | URLs no índice |
 | **GA4** | Fluxo da web → Medição otimizada → Visualizações de página: desmarcar "mudanças com base no histórico do navegador" (o site já envia `page_view`). Marcar `whatsapp_click` como evento-chave. Registrar `triage_started`, `triage_completed`, `equipment_selected` como dimensões/explorações. | DebugView com consentimento aceito |
 | **Meta Events Manager** | Correspondência avançada automática **desligada**. | Eventos `PageView` e `Contact` sem parâmetros de formulário |
 | **Google Perfil da Empresa / Bing Places / Apple Business** | Ver `LOCAL-SEO.md`. | NAP igual ao do site |
