@@ -604,3 +604,11 @@ html[data-revela-js] .jb-revela[data-revela="visto"] {
     }
   }
 }
+
+/* Nas páginas editoriais, a área de toque acompanha a dos botões de assistência. */
+[data-jb-site="assistencia"] a[data-whatsapp],
+[data-jb-site="assistencia"] .jb-cabecalho-whatsapp li > a[data-whatsapp],
+[data-jb-site="assistencia"] .jb-footer-premium a.jb-footer-link[data-whatsapp] {
+  min-height: 44px;
+  min-width: 44px;
+}
