@@ -32,7 +32,7 @@
 "/llms.txt","recurso","route handler","200","n/a","n/a","não","n/a","resumo para ferramentas que leem llms.txt","gerado da mesma fonte; antes era estático"
 "/sitemap.xml","recurso","metadata route","200","n/a","n/a","n/a","n/a","",""
 "/robots.txt","recurso","metadata route","200","n/a","n/a","n/a","n/a","","produção: Allow / e Disallow das rotas privadas; preview: Disallow /"
-"/indexnow-chave.txt","recurso","route handler","404 sem INDEXNOW_KEY","n/a","n/a","não","não","","IndexNow desligado por padrão"
+"/indexnow-chave.txt","recurso","route handler","200 (chave pública)","n/a","n/a","não","não","","chave pública em src/lib/indexnow.ts"
 "/avaliar/[token]","privada","app","autenticação/token","não (noindex + Disallow)","n/a","não","não","","nunca listada"
 "/admin","privada","app","autenticação/token","não (noindex + Disallow)","n/a","não","não","","nunca listada"
 "/api","privada","app","autenticação/token","não (noindex + Disallow)","n/a","não","não","","nunca listada"

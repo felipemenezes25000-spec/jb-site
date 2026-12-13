@@ -94,3 +94,13 @@ describe("IndexNow", () => {
     expect(resultado.descartadas).toHaveLength(4);
   });
 });
+
+describe("chave do IndexNow em uso", () => {
+  it("a chave pública do código é válida e vale sem variável", async () => {
+    const { CHAVE_PUBLICA_INDEXNOW, chaveEmUso } = await import("@/lib/indexnow");
+    expect(chaveValida(CHAVE_PUBLICA_INDEXNOW)).toBe(true);
+    expect(chaveEmUso(undefined)).toBe(CHAVE_PUBLICA_INDEXNOW);
+    expect(chaveEmUso("variavel-valida-123")).toBe("variavel-valida-123");
+    expect(chaveEmUso("inválida com espaço")).toBe(CHAVE_PUBLICA_INDEXNOW);
+  });
+});

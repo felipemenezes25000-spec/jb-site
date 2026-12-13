@@ -1,16 +1,15 @@
 import { connection } from "next/server";
 
-import { chaveValida } from "@/lib/indexnow";
+import { chaveEmUso, chaveValida } from "@/lib/indexnow";
 
 /**
- * Arquivo de chave do IndexNow (`@/lib/indexnow`). Sem `INDEXNOW_KEY` válida,
- * 404: o recurso fica desligado e nada é anunciado. A chave não é segredo — o
- * protocolo exige que ela seja pública —, mas só existe quando alguém decide
- * ligar o IndexNow.
+ * Arquivo de chave do IndexNow (`@/lib/indexnow`): a chave pública do código
+ * ou, se existir e for válida, a de `INDEXNOW_KEY`. A chave não é segredo — o
+ * protocolo exige que ela seja pública.
  */
 export async function GET() {
   await connection();
-  const chave = process.env.INDEXNOW_KEY?.trim();
+  const chave = chaveEmUso();
   if (!chaveValida(chave)) return new Response("Not found", { status: 404 });
   return new Response(chave, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

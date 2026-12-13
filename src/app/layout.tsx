@@ -74,6 +74,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description: textos.descricao,
     },
     robots: { index: true, follow: true },
+    /* Verificação de propriedade do domínio no Google Search Console e no
+       Bing Webmaster Tools (conta felipemenezes25000@gmail.com, 13/12/2026).
+       Os códigos são públicos por definição; tirá-los desverifica o site. */
+    verification: {
+      google: "4MUKoO9AV1qW9aiD4Di6qXowoysUxrVu9iw9zSkx6z4",
+      other: { "msvalidate.01": "93F53EB564BF8E17D97ECA1472B54883" },
+    },
   };
 }
 

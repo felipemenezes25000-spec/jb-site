@@ -5,14 +5,27 @@
    Yandex e outros buscadores; o Google não participa. Avisar não garante
    rastreamento nem indexação: é só um aviso.
 
-   Desligado por padrão. Só funciona com `INDEXNOW_KEY` definida (8 a 128
-   caracteres: letras, dígitos e hífen). A chave é servida em
-   `/indexnow-chave.txt`, na raiz do domínio — e por isso vale para todas as
-   URLs do site. O envio é manual e explícito (`scripts/indexnow.ts`), nunca a
+   A chave (8 a 128 caracteres: letras, dígitos e hífen) é pública por
+   exigência do protocolo e é servida em `/indexnow-chave.txt`, na raiz do
+   domínio — por isso vale para todas as URLs do site. O envio é manual e explícito (`scripts/indexnow.ts`), nunca a
    cada visita, e só para URLs canônicas do próprio domínio.
    ============================================================================ */
 
 export const CAMINHO_DA_CHAVE = "/indexnow-chave.txt";
+
+/**
+ * Chave do site no IndexNow. O protocolo exige que ela seja pública (fica em
+ * `/indexnow-chave.txt`), então mora aqui; `INDEXNOW_KEY` na Vercel, se
+ * existir, tem precedência. Trocar a chave exige reavisar as URLs.
+ */
+export const CHAVE_PUBLICA_INDEXNOW = "a51411e58b853837416ed6e7d83349ae";
+
+/** A chave em uso: a da variável, quando válida, ou a pública do código. */
+export function chaveEmUso(env: string | undefined = process.env.INDEXNOW_KEY) {
+  const daVariavel = env?.trim();
+  return chaveValida(daVariavel) ? daVariavel : CHAVE_PUBLICA_INDEXNOW;
+}
+
 export const ENDPOINT_INDEXNOW = "https://api.indexnow.org/indexnow";
 /** Limite do protocolo por requisição. */
 export const MAXIMO_POR_ENVIO = 10_000;

@@ -3,17 +3,17 @@
 
    Uso — a prévia é o padrão; enviar exige `--enviar`:
 
-     INDEXNOW_KEY=... pnpm exec tsx scripts/indexnow.ts https://www.jbsolucoesodontologicas.com.br/sobre
-     INDEXNOW_KEY=... pnpm exec tsx scripts/indexnow.ts --sitemap
-     INDEXNOW_KEY=... pnpm exec tsx scripts/indexnow.ts --sitemap --enviar
+     pnpm indexnow https://www.jbsolucoesodontologicas.com.br/sobre
+     pnpm indexnow --sitemap
+     pnpm indexnow --sitemap --enviar
 
-   Antes do primeiro envio, a mesma chave precisa estar configurada na Vercel
-   (produção) e `/indexnow-chave.txt` precisa responder 200 com ela. Avise só
+   A chave é a de `@/lib/indexnow` (ou `INDEXNOW_KEY`); antes de enviar, o
+   script confere que `/indexnow-chave.txt` em produção responde com ela. Avise só
    URLs que mudaram de verdade: o protocolo pede para não reenviar tudo sem
    motivo. Avisar não garante rastreamento nem indexação.
    ============================================================================ */
 
-import { CAMINHO_DA_CHAVE, ENDPOINT_INDEXNOW, montarEnvio } from "../src/lib/indexnow";
+import { CAMINHO_DA_CHAVE, chaveEmUso, ENDPOINT_INDEXNOW, montarEnvio } from "../src/lib/indexnow";
 
 const ORIGEM = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.jbsolucoesodontologicas.com.br").replace(/\/+$/, "");
 const argumentos = process.argv.slice(2);
@@ -31,7 +31,7 @@ async function main() {
     ? await urlsDoSitemap()
     : argumentos.filter((a) => !a.startsWith("--"));
 
-  const resultado = montarEnvio(ORIGEM, process.env.INDEXNOW_KEY?.trim(), urls);
+  const resultado = montarEnvio(ORIGEM, chaveEmUso(), urls);
   if (!resultado.ok) {
     console.error(`IndexNow: ${resultado.motivo}`);
     process.exitCode = 1;
