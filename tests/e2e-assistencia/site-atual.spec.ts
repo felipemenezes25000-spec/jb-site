@@ -456,6 +456,16 @@ test.describe("JB assistência — jornada pública atual", () => {
     expect(resposta.status()).toBe(404);
   });
 
+  test("artigo ou case que não existe responde 404 de verdade", async ({ request }) => {
+    /* Antes era 200 com noindex: o notFound() da página chegava depois do
+       shell de Cache Components. O proxy decide antes do streaming. */
+    for (const rota of ["/central-tecnica/nao-existe-e2e", "/cases/nao-existe-e2e"]) {
+      const resposta = await request.get(rota);
+      expect(resposta.status(), rota).toBe(404);
+    }
+    expect((await request.get("/central-tecnica")).status()).toBe(200);
+  });
+
   test("endereços do site em PHP levam à página equivalente", async ({ request }) => {
     for (const antigo of ["/empresa", "/estrutura"]) {
       const resposta = await request.get(antigo, { maxRedirects: 0 });

@@ -26,7 +26,7 @@ Base `c94ec63` na `main`. Entrega direta na `main` autorizada pelo dono nesta ex
 | T18 | P1 | SEO local | matriz NAP com fontes; divergências Airmed/EVOXX | `LOCAL-SEO.md` | IMPLEMENTADO — VALIDAÇÃO EXTERNA PENDENTE |
 | T19 | P1 | Benchmark GEO | 50 consultas, método, modelo de registro | `GEO-QUERY-BENCHMARK.md` | IMPLEMENTADO — VALIDAÇÃO EXTERNA PENDENTE (execução) |
 | T20 | P1 | Performance | sem regressão de recursos críticos; medição não realizada | `PERFORMANCE-AND-QA.md` | NÃO INICIADO (medição) |
-| T22 | P0 | 404 real | `/perguntas-frequentes` sem FAQ publicada → rewrite para caminho inexistente (404 real, conferido com `next start`); soft 404 anterior de `/central-tecnica/[slug]` e `/cases/[slug]` documentado | `next start` + E2E novo | IMPLEMENTADO E TESTADO (FAQ); BLOQUEADO (editorial, ver ROADMAP) |
+| T22 | P0 | 404 real | `/perguntas-frequentes` sem FAQ publicada → rewrite para caminho inexistente (404 real, conferido com `next start`); soft 404 anterior de `/central-tecnica/[slug]` e `/cases/[slug]` resolvido no `src/proxy.ts` (verificação em `/api/publicacoes/existe`, cache curto, falha nunca vira 404) | unit `publicacao-inexistente.test.ts` (12) + `next start` + E2E | IMPLEMENTADO E TESTADO |
 | T21 | P2 | Concorrência e autoridade | matriz pública e plano | `COMPETITIVE-AND-AUTHORITY.md` | IMPLEMENTADO — VALIDAÇÃO EXTERNA PENDENTE |
 
 ## Arquivos

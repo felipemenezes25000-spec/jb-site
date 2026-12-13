@@ -19,6 +19,7 @@ A `main` publica direto no domínio oficial (Vercel). Este pacote não tem migra
 | `/sitemap.xml` | 25 URLs públicas; sem central/cases enquanto vazios |
 | `/robots.txt` | igual ao anterior |
 | `/indexnow-chave.txt` | 404 até existir `INDEXNOW_KEY` |
+| `/central-tecnica/<inexistente>`, `/cases/<inexistente>` | 404 real (antes: 200 com `noindex`) |
 | WhatsApp de Jeferson e Jackson | links `wa.me` corretos (sem enviar mensagem) |
 | Triagem, galeria 3D, vídeos, raio-X | funcionando como antes |
 

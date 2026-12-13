@@ -8,7 +8,7 @@ Metas de produção, não promessas de posição, citação ou receita.
 - [ ] Search Console e Bing: verificar, enviar sitemap, inspecionar as páginas novas (`EXTERNAL-SETUP.md`).
 - [ ] Rodar a bateria completa (`pnpm validacao:final` ou CI) e conferir o domínio real (`RELEASE-AND-ROLLBACK.md`).
 - [ ] Corrigir o telefone desativado na lista da Airmed e a duplicata na EVOXX.
-- [ ] Soft 404 em `/central-tecnica/[slug]` e `/cases/[slug]` inexistentes (200 + `noindex`): decidir entre tirar o `loading.tsx` do grupo `(site)` dessas rotas ou validar o slug antes do streaming (ex.: no `proxy.ts` com lista em cache). Mexe no streaming do App Router; fazer com o E2E completo.
+- [x] Soft 404 em `/central-tecnica/[slug]` e `/cases/[slug]` inexistentes: resolvido em 13/12/2026 no `src/proxy.ts`, que pergunta a `/api/publicacoes/existe` antes do streaming e reescreve para o 404 do site. Conferir em produção depois do deploy.
 
 ## P1 — 30 dias
 

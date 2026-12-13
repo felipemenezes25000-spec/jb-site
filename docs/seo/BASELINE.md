@@ -41,7 +41,7 @@ Base: `main` em `c94ec63` (fix(site): amplia os botões de WhatsApp nas páginas
 8. **Link da EVOXX frágil:** `/assistencia/page/17/#:~:text=…` (paginação muda); `credenciais-de-marca.ts` já tinha a lista filtrada por São Paulo.
 9. **Endereços legados `/sobre`, `/contato`, `/orcamento`** redirecionavam para âncoras da home.
 10. **Dados da produção (painel)** batiam com `SETTING_DEFAULTS`: sem telefone fixo, WhatsApps de Jeferson e Jackson, Rua Domingos de Braga, 200 — Vila dos Remédios, segunda a sexta das 8h às 18h30.
-11. **Soft 404 nas rotas editoriais:** `/central-tecnica/<inexistente>` e `/cases/<inexistente>` respondem **200** com `noindex` em produção. O `notFound()` roda depois que o esqueleto de `src/app/(site)/loading.tsx` já saiu com 200. O `noindex` evita indexação, mas não é 404 real.
+11. **Soft 404 nas rotas editoriais:** `/central-tecnica/<inexistente>` e `/cases/<inexistente>` respondem **200** com `noindex` em produção. O `notFound()` roda depois que o esqueleto de `src/app/(site)/loading.tsx` já saiu com 200. O `noindex` evita indexação, mas não é 404 real. (Resolvido no mesmo dia: ver `IMPLEMENTATION-REPORT.md`, T22.)
 
 ## Hipóteses e dados ausentes
 

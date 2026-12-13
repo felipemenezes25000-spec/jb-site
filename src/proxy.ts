@@ -1,5 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import {
+  CAMINHO_SEM_PUBLICACAO,
+  publicacaoDoCaminho,
+  slugValido,
+  urlDaVerificacao,
+  type TipoDePublicacao,
+} from "@/lib/publicacoes-no-proxy";
+
 /**
  * Proxy (o antigo `middleware.ts`).
  *
@@ -21,6 +29,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * deve depender de módulos compartilhados. Por isso este arquivo é autossuficiente:
  * os nomes de cookie estão repetidos aqui em vez de importados de
  * `@/lib/seguranca` (onde estão as mesmas constantes, com o mesmo aviso).
+ * A única importação é `@/lib/publicacoes-no-proxy`, módulo puro e sem
+ * dependências, que diz se um caminho é página de artigo ou de case.
  *
  * O que ele faz, e só isso:
  *
@@ -31,7 +41,9 @@ import { NextResponse, type NextRequest } from "next/server";
  *  3. barra visita anônima a `/admin` olhando apenas a PRESENÇA do cookie de
  *     sessão, sem tocar no banco;
  *  4. marca o painel como não-cacheável e não-indexável;
- *  5. em preview e desenvolvimento, manda `X-Robots-Tag: noindex` no site todo.
+ *  5. em preview e desenvolvimento, manda `X-Robots-Tag: noindex` no site todo;
+ *  6. responde 404 de verdade a `/central-tecnica/<slug>` e `/cases/<slug>`
+ *     que não estão publicados (ver `existePublicacao`).
  *
  * O que ele NÃO faz, de propósito:
  *
@@ -199,7 +211,52 @@ function paraOHostCanonico(request: NextRequest): URL | null {
   return destino;
 }
 
-export function proxy(request: NextRequest) {
+/* -------------------------------------------- publicação inexistente */
+
+/**
+ * Respostas recentes da verificação, por instância. Só economia: a decisão
+ * certa não depende dela. "Existe" vale 10 minutos (um artigo arquivado cai,
+ * no pior caso, no `notFound()` da própria página); "não existe" vale 1
+ * minuto, para um texto recém-publicado não ficar em 404.
+ */
+const verificacoes = new Map<string, { existe: boolean; ate: number }>();
+
+/**
+ * A publicação está no ar? `false` só com resposta clara da rota interna;
+ * erro, tempo esgotado ou proteção de preview devolvem `null`, e a página
+ * segue como antes. 404 errado em artigo publicado seria pior que soft 404.
+ */
+async function existePublicacao(
+  request: NextRequest,
+  publicacao: { tipo: TipoDePublicacao; slug: string },
+): Promise<boolean | null> {
+  if (!slugValido(publicacao.slug)) return false;
+  const chave = `${publicacao.tipo}:${publicacao.slug}`;
+  const agora = Date.now();
+  const guardada = verificacoes.get(chave);
+  if (guardada && guardada.ate > agora) return guardada.existe;
+
+  try {
+    /* Em produção o TLS termina antes do proxy e `nextUrl.protocol` pode vir
+       como http: a verificação vai direto em https, sem salto de redirecionamento. */
+    const origem =
+      process.env.VERCEL_ENV === "production" ? `https://${request.nextUrl.host}` : request.nextUrl.origin;
+    const resposta = await fetch(urlDaVerificacao(origem, publicacao), {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!resposta.ok) return null;
+    const { existe } = (await resposta.json()) as { existe?: unknown };
+    if (typeof existe !== "boolean") return null;
+    if (verificacoes.size > 500) verificacoes.clear();
+    verificacoes.set(chave, { existe, ate: agora + (existe ? 600_000 : 60_000) });
+    return existe;
+  } catch {
+    return null;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   /* -------------------------------------------------------- canônico */
@@ -226,13 +283,24 @@ export function proxy(request: NextRequest) {
 
   const naAreaStaff = dentroDe(pathname, AREA_STAFF) && !dentroDe(pathname, LOGIN_STAFF);
 
-  /* ------------------------------------------------------------- porteiro */
-
   // Só navegação é redirecionada. Um POST sem cookie (Server Action, envio de
   // formulário) segue em frente e morre na guarda da própria ação: devolver 307
   // para a tela de login faria o navegador repetir o POST lá, o que só gera
   // erro confuso e perde o que a pessoa digitou.
   const ehNavegacao = request.method === "GET" || request.method === "HEAD";
+
+  /* ------------------------------------------ publicação que não existe */
+
+  /* Com Cache Components a página já sai com 200 antes de o `notFound()` dela
+     rodar. Aqui, antes do streaming, o endereço de um artigo ou case que não
+     está publicado vira o 404 do site: reescrever para um caminho que nenhuma
+     rota atende entrega a página padrão de "não encontrado" com status 404. */
+  const publicacao = ehNavegacao ? publicacaoDoCaminho(pathname) : null;
+  if (publicacao && (await existePublicacao(request, publicacao)) === false) {
+    return NextResponse.rewrite(new URL(CAMINHO_SEM_PUBLICACAO, request.url));
+  }
+
+  /* ------------------------------------------------------------- porteiro */
 
   if (ehNavegacao && naAreaStaff && !request.cookies.has(COOKIE_STAFF)) {
     return NextResponse.redirect(paraLogin(request, LOGIN_STAFF, true));
