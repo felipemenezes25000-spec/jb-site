@@ -1,0 +1,429 @@
+[
+  {
+    "slug": "autoclave",
+    "name": "Autoclave",
+    "short": "Autoclave",
+    "group": "Esterilização",
+    "intro": "A autoclave interrompeu o ciclo ou deixou o material molhado? Conte em que etapa você percebeu a falha para a JB orientar a avaliação.",
+    "symptoms": [
+      "Não pressuriza",
+      "Não esquenta",
+      "Vaza água ou vapor",
+      "Material sai molhado",
+      "Mostra erro no painel",
+      "Não liga"
+    ],
+    "note": "Se o painel exibiu um código de erro, inclua o código e a etapa indicada na mensagem.",
+    "faq": [
+      [
+        "Posso pedir assistência mesmo sem o código de erro?",
+        "Sim. Diga se a autoclave chegou a aquecer, se o ciclo foi interrompido ou se você percebeu o problema ao retirar o material."
+      ],
+      [
+        "A JB atende autoclaves de outras marcas além da EVOXX?",
+        "Sim. A JB é assistência autorizada EVOXX e atende autoclaves de todas as marcas. A marca, o modelo e a capacidade em litros ajudam a identificar o aparelho."
+      ]
+    ]
+  },
+  {
+    "slug": "compressor",
+    "name": "Compressor odontológico",
+    "short": "Compressor",
+    "group": "Ar e sucção",
+    "intro": "O compressor liga e desliga sem parar ou perdeu pressão? Avise a equipe se a falta de ar afetou uma cadeira ou várias salas do consultório.",
+    "symptoms": [
+      "Não liga",
+      "Não chega na pressão",
+      "Liga e desliga sem parar",
+      "Barulho ou vibração forte",
+      "Sai água ou óleo no ar",
+      "Vazamento de ar"
+    ],
+    "note": "Informe quantas cadeiras o compressor abastece e quando a mudança no ruído ou na pressão começou.",
+    "faq": [
+      [
+        "Posso agendar uma revisão antes de o compressor parar?",
+        "Sim. Peça uma revisão preventiva pelo WhatsApp e informe o modelo do compressor e a localização da clínica para combinar o atendimento."
+      ],
+      [
+        "O que dizer se o compressor ainda liga, mas o ar está fraco?",
+        "Conte se a perda de pressão ocorre o tempo todo ou apenas em certos horários. Se já tiver uma foto do manômetro feita nessa ocasião, ela pode ajudar na triagem."
+      ]
+    ]
+  },
+  {
+    "slug": "bomba-de-vacuo",
+    "name": "Bomba de vácuo",
+    "short": "Bomba de vácuo",
+    "group": "Ar e sucção",
+    "intro": "A sucção enfraqueceu ou parou de vez? Indique em quais pontos do consultório a equipe percebeu a mudança.",
+    "symptoms": [
+      "Sem sucção",
+      "Sucção fraca",
+      "Barulho anormal",
+      "Não liga",
+      "Vazamento"
+    ],
+    "note": "Mencione se houve ruído diferente ou vazamento na mesma ocasião em que a sucção diminuiu.",
+    "faq": [
+      [
+        "Sucção fraca significa que a bomba precisa de troca?",
+        "A queda de sucção pode ter origem em diferentes pontos do sistema. A equipe avalia a causa antes de indicar um reparo ou apresentar um orçamento para troca."
+      ],
+      [
+        "Preciso retirar a bomba para pedir assistência?",
+        "O primeiro contato pode ser pelo WhatsApp, com a bomba instalada. A JB combina com a clínica onde fazer a avaliação e, se necessário, como organizar a retirada."
+      ]
+    ]
+  },
+  {
+    "slug": "cadeira-odontologica",
+    "name": "Cadeira odontológica",
+    "short": "Cadeira",
+    "group": "Consultório",
+    "intro": "Se a cadeira travou, diga qual movimento parou de responder. Você também pode relatar falhas no pedal, no refletor ou no equipo ligado à cadeira.",
+    "symptoms": [
+      "Não sobe ou não desce",
+      "Pedal não responde",
+      "Refletor não acende",
+      "Canetas sem força ou sem spray",
+      "Vazamento de água",
+      "Não liga"
+    ],
+    "note": "Descreva se a falha apareceu no assento, no encosto ou em algum acessório da cadeira.",
+    "faq": [
+      [
+        "A avaliação da cadeira acontece no consultório?",
+        "Em geral, sim. Como a cadeira fica instalada na sala, a avaliação costuma começar no local. Se algum componente precisar ir à bancada, a equipe combina a retirada com a clínica."
+      ],
+      [
+        "E se a falha aparecer só no pedal?",
+        "Selecione a opção do pedal e descreva qual comando deixou de responder. Uma foto que você já tenha do pedal ajuda a equipe a reconhecer o modelo."
+      ]
+    ]
+  },
+  {
+    "slug": "seladora",
+    "name": "Seladora",
+    "short": "Seladora",
+    "group": "Esterilização",
+    "intro": "A seladora aquece, mas deixa trechos da embalagem abertos? Descreva como ficou a faixa de selagem ou indique se o aparelho deixou de aquecer.",
+    "symptoms": [
+      "Não sela direito",
+      "Não esquenta",
+      "Queima o papel",
+      "Não liga"
+    ],
+    "note": "Se já tiver uma foto do defeito, mostre a faixa de selagem sem nomes ou etiquetas de identificação.",
+    "faq": [
+      [
+        "Vale enviar uma foto da embalagem à assistência?",
+        "Sim. A imagem pode mostrar se o papel ficou marcado, queimado ou aberto em uma das extremidades. A equipe confirma a causa na avaliação da seladora."
+      ],
+      [
+        "Como peço orçamento para uma seladora que não esquenta?",
+        "Informe o modelo e se o painel acendia quando o problema apareceu. Após avaliar a seladora, a JB apresenta o orçamento antes de qualquer troca de peça."
+      ]
+    ]
+  },
+  {
+    "slug": "destilador",
+    "name": "Destilador de água",
+    "short": "Destilador",
+    "group": "Esterilização",
+    "intro": "O destilador parou de produzir água ou não desligou no fim do ciclo? Explique o que mudou em relação ao funcionamento habitual do aparelho.",
+    "symptoms": [
+      "Não destila",
+      "Vazamento",
+      "Não desliga sozinho",
+      "Não liga"
+    ],
+    "note": "Para um vazamento, conte em qual parte do destilador a água apareceu e em que momento do ciclo.",
+    "faq": [
+      [
+        "O destilador ainda produz água, mas em menor quantidade. Posso chamar a JB?",
+        "Sim. Conte quanto o aparelho costumava produzir e o que mudou nos últimos ciclos, se souber. Essa comparação ajuda a equipe a entender sua solicitação."
+      ],
+      [
+        "Preciso levar o destilador à bancada da JB?",
+        "Fale com a equipe antes de levar o aparelho. Com o modelo e o relato da falha, a JB combina com você a avaliação na clínica ou na bancada."
+      ]
+    ]
+  },
+  {
+    "slug": "lavadora-ultrassonica",
+    "name": "Lavadora ultrassônica",
+    "short": "Lavadora",
+    "group": "Esterilização",
+    "intro": "A lavadora liga, mas a cuba deixou de vibrar? Conte se a mudança ocorreu no início da limpeza ou durante o ciclo.",
+    "symptoms": [
+      "Não vibra",
+      "Não esquenta",
+      "Vazamento",
+      "Não liga"
+    ],
+    "note": "Se souber, inclua a capacidade da cuba em litros e a indicação que apareceu no painel.",
+    "faq": [
+      [
+        "Qual a diferença entre abrir um pedido para lavadora e para ultrassom de profilaxia?",
+        "Escolha a lavadora para problemas na cuba de limpeza de instrumentos. Se a falha estiver no aparelho usado junto à cadeira para profilaxia, escolha Ultrassom e profilaxia."
+      ],
+      [
+        "Como pedir assistência para um ciclo que termina antes da hora?",
+        "Informe a duração programada e quanto tempo o ciclo durou, se esses dados estiverem disponíveis. Inclua na mensagem qualquer aviso que tenha aparecido no painel."
+      ]
+    ]
+  },
+  {
+    "slug": "incubadora-biologica",
+    "name": "Incubadora biológica",
+    "short": "Incubadora",
+    "group": "Esterilização",
+    "intro": "A incubadora apagou ou o indicador de aquecimento mudou de comportamento? Descreva os sinais do aparelho para a equipe técnica identificar o que avaliar.",
+    "symptoms": [
+      "Não liga",
+      "Não aquece",
+      "Indicador apagado",
+      "Mostra erro no painel",
+      "Desliga durante o ciclo"
+    ],
+    "note": "Indique o modelo da incubadora e a cor ou o texto do aviso que apareceu no aparelho.",
+    "faq": [
+      [
+        "O que enviar se a incubadora não tem visor?",
+        "Descreva as luzes que acenderam ou apagaram e o momento em que isso ocorreu. Uma foto da identificação do equipamento também ajuda na triagem."
+      ],
+      [
+        "A solicitação é para a incubadora ou para a autoclave?",
+        "Se o problema observado está na alimentação, no aquecimento ou nos indicadores da incubadora, selecione este aparelho. Se foi a autoclave que interrompeu o ciclo, escolha Autoclave."
+      ]
+    ]
+  },
+  {
+    "slug": "pecas-de-mao",
+    "name": "Peças de mão",
+    "short": "Peças de mão",
+    "group": "Clínico e laboratório",
+    "intro": "A caneta perdeu força, começou a vibrar ou ficou mais ruidosa? Diga se a falha apareceu na alta rotação, no contra-ângulo, na peça reta ou no micromotor.",
+    "symptoms": [
+      "Perdeu força",
+      "Não gira",
+      "Barulho anormal",
+      "Vibração excessiva",
+      "Sem spray",
+      "Aquecimento anormal"
+    ],
+    "note": "Inclua o tipo de peça e, se tiver, uma foto da marca e do modelo gravados no corpo do instrumento.",
+    "faq": [
+      [
+        "Posso pedir assistência para várias peças de mão?",
+        "Na mensagem, liste cada peça com a marca e o sintoma correspondente. A equipe combina a avaliação com a clínica e registra o serviço de cada equipamento."
+      ],
+      [
+        "Minha caneta perdeu força. Como saber se é a peça ou o equipo?",
+        "A avaliação técnica identifica a origem. Para a triagem, conte se você já percebeu a mesma perda de força em outras canetas ligadas ao equipo."
+      ]
+    ]
+  },
+  {
+    "slug": "raio-x",
+    "name": "Raio-X odontológico",
+    "short": "Raio-X",
+    "group": "Clínico e laboratório",
+    "intro": "O comando do aparelho deixou de responder ou o braço saiu de posição? Descreva o que ocorreu no equipamento sem incluir radiografias ou informações de pacientes.",
+    "symptoms": [
+      "Não liga",
+      "Comando não responde",
+      "Mostra erro no painel",
+      "Braço não mantém a posição",
+      "Painel apagado"
+    ],
+    "note": "Informe o modelo, o tipo de instalação e, se apareceu algum aviso, o texto ou código exibido no comando.",
+    "faq": [
+      [
+        "Preciso enviar uma radiografia para pedir assistência?",
+        "Não. Para o primeiro contato, bastam a identificação do aparelho e o relato da falha. Se tiver uma foto do painel sem dados de pacientes, você pode anexá-la."
+      ],
+      [
+        "Como peço uma avaliação de um raio-X fixado na parede?",
+        "Avise que o equipamento é fixo e informe a localização da clínica. A equipe considera a instalação e o tipo de falha ao combinar o atendimento."
+      ]
+    ]
+  },
+  {
+    "slug": "ultrassom-profilaxia",
+    "name": "Ultrassom e profilaxia",
+    "short": "Ultrassom e profilaxia",
+    "group": "Clínico e laboratório",
+    "intro": "O ultrassom perdeu potência ou o jato de profilaxia falhou? Em aparelhos combinados, indique se a falha apareceu em uma função ou nas duas.",
+    "symptoms": [
+      "Não vibra",
+      "Potência fraca",
+      "Sem irrigação",
+      "Jato falhando",
+      "Pedal não responde",
+      "Não liga"
+    ],
+    "note": "Identifique a função em uso quando a falha apareceu e diga se o aparelho é independente ou integrado ao equipo.",
+    "faq": [
+      [
+        "O ultrassom funciona e só o jato falha. Como registrar?",
+        "Escolha a opção de falha no jato e conte se o fluxo ficou irregular ou parou de vez. Mencione também que a função de ultrassom estava funcionando."
+      ],
+      [
+        "Posso pedir assistência se o ultrassom estiver integrado à cadeira?",
+        "Sim. Informe os modelos do conjunto e do ultrassom, se souber. A equipe leva essa configuração em conta para combinar o local da avaliação."
+      ]
+    ]
+  },
+  {
+    "slug": "fotopolimerizador",
+    "name": "Fotopolimerizador",
+    "short": "Fotopolimerizador",
+    "group": "Clínico e laboratório",
+    "intro": "O aparelho deixou de carregar ou a luz se apagou durante o uso? Indique se a falha apareceu na base, no comando ou na emissão de luz.",
+    "symptoms": [
+      "Não liga",
+      "Não carrega",
+      "Luz não acende",
+      "Desliga antes do tempo",
+      "Botão não responde"
+    ],
+    "note": "Diga se o modelo usa cabo ou base de carga e quais indicadores estavam acesos quando a falha ocorreu.",
+    "faq": [
+      [
+        "Devo incluir a base de carga na solicitação?",
+        "Se a dificuldade está na recarga, mencione a base e descreva os indicadores dela e do aparelho. A equipe confirma quais itens precisam acompanhar o fotopolimerizador na avaliação."
+      ],
+      [
+        "É possível saber pelo WhatsApp se a bateria precisa de troca?",
+        "A duração da carga e os avisos do aparelho ajudam na triagem. A equipe precisa avaliar o fotopolimerizador para confirmar a causa e orçar uma eventual troca."
+      ]
+    ]
+  },
+  {
+    "slug": "amalgamador",
+    "name": "Amalgamador",
+    "short": "Amalgamador",
+    "group": "Clínico e laboratório",
+    "intro": "O amalgamador interrompeu a mistura ou passou a fazer um barulho diferente? Informe se o painel continuou ligado quando o movimento parou.",
+    "symptoms": [
+      "Não liga",
+      "Não inicia a mistura",
+      "Para antes do tempo",
+      "Barulho anormal",
+      "Temporizador falhando"
+    ],
+    "note": "Se a mistura parou antes do fim, inclua o tempo selecionado e o que o visor mostrava naquele momento.",
+    "faq": [
+      [
+        "Como relatar uma falha que acontece só em alguns ciclos?",
+        "Diga desde quando isso acontece e se o tempo até a interrupção costuma ser o mesmo. Um registro que você já tenha do visor pode complementar a descrição."
+      ],
+      [
+        "O conserto do amalgamador tem preço fixo?",
+        "O valor depende da causa da falha, da mão de obra e das peças necessárias. A JB avalia o aparelho antes de apresentar o orçamento."
+      ]
+    ]
+  },
+  {
+    "slug": "equipo",
+    "name": "Equipo odontológico",
+    "short": "Equipo",
+    "group": "Consultório",
+    "intro": "Faltou água na seringa tríplice ou ar nos terminais das canetas? Identifique o ponto do equipo em que a falha apareceu e quais instrumentos foram afetados.",
+    "symptoms": [
+      "Sem ar nos terminais",
+      "Sem água na seringa",
+      "Vazamento na mangueira",
+      "Sem spray",
+      "Comando não responde"
+    ],
+    "note": "Se houve vazamento, mencione se a água apareceu na bandeja, na mangueira ou junto ao terminal.",
+    "faq": [
+      [
+        "Peço assistência para o equipo ou para a cadeira?",
+        "Use a opção de equipo para falhas nos terminais, nas mangueiras ou na seringa tríplice. Se o problema for no movimento do assento ou do encosto, escolha Cadeira odontológica."
+      ],
+      [
+        "Como explicar uma falha que afeta vários terminais?",
+        "Liste os instrumentos afetados e diga se faltou ar, água ou ambos. Se mais de uma sala apresentou a mesma falha, inclua essa informação no relato."
+      ]
+    ]
+  },
+  {
+    "slug": "refletor",
+    "name": "Refletor odontológico",
+    "short": "Refletor",
+    "group": "Consultório",
+    "intro": "A luz do refletor passou a piscar ou o braço já não sustenta a posição? Indique se a falha envolve a iluminação, o comando ou a articulação.",
+    "symptoms": [
+      "Não acende",
+      "Luz piscando",
+      "Intensidade irregular",
+      "Braço cede",
+      "Comando não responde"
+    ],
+    "note": "Conte se o refletor está instalado na cadeira, na parede ou no teto e onde você notou a falha.",
+    "faq": [
+      [
+        "A JB avalia o refletor mesmo quando a luz ainda acende?",
+        "Sim. Se o braço cede ou a articulação perdeu firmeza, descreva em qual ponto o conjunto sai da posição para a equipe organizar a avaliação."
+      ],
+      [
+        "Preciso saber qual lâmpada comprar antes de chamar a assistência?",
+        "Não. A marca e o modelo do refletor já ajudam no primeiro contato. A equipe identifica a causa na avaliação e informa se há necessidade de troca."
+      ]
+    ]
+  },
+  {
+    "slug": "mocho",
+    "name": "Mocho odontológico",
+    "short": "Mocho",
+    "group": "Consultório",
+    "intro": "O assento perdeu altura ou uma das rodas começou a travar? Diga se a dificuldade está na regulagem, no encosto ou no deslocamento do mocho.",
+    "symptoms": [
+      "Assento desce sozinho",
+      "Altura não regula",
+      "Rodízio travado",
+      "Encosto solto",
+      "Base instável"
+    ],
+    "note": "Uma foto lateral do mocho que mostre o assento, a coluna e a base ajuda a identificar o modelo.",
+    "faq": [
+      [
+        "Posso solicitar avaliação de apenas um rodízio?",
+        "Sim. Indique quantas rodas apresentaram problema e se a dificuldade foi para girar ou deslizar. A equipe avalia o conjunto antes de sugerir a troca de peças."
+      ],
+      [
+        "Como descrever uma falha na regulagem de altura?",
+        "Explique se o assento não muda de altura ou se ele desce depois do ajuste. Essa diferença ajuda a equipe a entender o comportamento observado."
+      ]
+    ]
+  },
+  {
+    "slug": "articulador",
+    "name": "Articulador",
+    "short": "Articulador",
+    "group": "Consultório",
+    "intro": "O articulador ganhou folga ou deixou de manter o ajuste? Descreva a parte que se deslocou e o movimento em que você percebeu a mudança.",
+    "symptoms": [
+      "Folga na articulação",
+      "Ajuste não se mantém",
+      "Trava não fixa",
+      "Movimento irregular",
+      "Componente danificado"
+    ],
+    "note": "Se tiver uma imagem do articulador sem modelos ou dados de pacientes, mostre o ponto onde apareceu a folga.",
+    "faq": [
+      [
+        "Não sei o modelo do articulador. Consigo iniciar a triagem?",
+        "Sim. Uma descrição do articulador e da parte que perdeu o ajuste já permite iniciar a conversa. Se tiver uma foto da marca ou da identificação, inclua na mensagem."
+      ],
+      [
+        "Como pedir orçamento para uma peça danificada do articulador?",
+        "Informe qual componente apresentou dano e o que mudou no movimento ou na fixação. A JB avalia o conjunto antes de indicar o serviço e orçar uma possível substituição."
+      ]
+    ]
+  }
+]

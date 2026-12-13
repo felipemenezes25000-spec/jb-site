@@ -19,7 +19,7 @@ import {
   ouvirCliquesNoWhatsapp,
 } from "@/lib/analytics/anuncios";
 import { algumDestino, nomesDosDestinos, type DestinosDeMedicao } from "@/lib/analytics/destinos";
-import { localizacaoParaMedicao, origemDaVisita, registrarOrigem } from "@/lib/analytics/origem";
+import { campanhaDoPageView, localizacaoParaMedicao, origemDaVisita, registrarOrigem } from "@/lib/analytics/origem";
 import { normalizarRota } from "@/lib/analytics/taxonomia";
 import { Botao } from "@/components/ui/button";
 
@@ -75,7 +75,9 @@ export function Medicao({ destinos }: { destinos: DestinosDeMedicao }) {
   /* Quem aceitou e depois recusou já tem os scripts na página. Eles param
      pelo consentimento deles próprios; no carregamento seguinte nem vêm. */
   useEffect(() => {
-    if (montado) aplicarConsentimentoDosAnuncios(estado === "aceito");
+    if (!montado) return;
+    aplicarConsentimentoDosAnuncios(estado === "aceito");
+    if (estado === "recusado") registrarCampanhaMedida(null);
   }, [estado, montado]);
 
   if (!algumDestino(destinos)) return null;
@@ -172,12 +174,29 @@ function PixelDaMeta({ id }: { id: string }) {
 
 /* -------------------------------------------------------------- PageView */
 
-/**
- * A campanha acompanha só o primeiro PageView medido neste documento — o que
- * abre a sessão no GA4. Módulo, e não `useRef`: a regra vale para a vida da
- * aba, mesmo que o componente remonte (aceitar, recusar e aceitar de novo).
- */
-let campanhaJaMedida = false;
+/* Os links entre fichas recarregam o documento. A aba lembra a campanha do
+   último PageView enviado com consentimento. Sem storage, a memória cobre ao
+   menos as remontagens do componente no mesmo documento. */
+const CHAVE_CAMPANHA = "jb:campanha-medida";
+let campanhaEmMemoria: string | null = null;
+
+function ultimaCampanhaMedida() {
+  try {
+    return window.sessionStorage.getItem(CHAVE_CAMPANHA);
+  } catch {
+    return campanhaEmMemoria;
+  }
+}
+
+function registrarCampanhaMedida(chave: string | null) {
+  campanhaEmMemoria = chave;
+  try {
+    if (chave) window.sessionStorage.setItem(CHAVE_CAMPANHA, chave);
+    else window.sessionStorage.removeItem(CHAVE_CAMPANHA);
+  } catch {
+    /* O registro em memória continua disponível. */
+  }
+}
 
 function rotaPrivadaDaMedicao(pathname: string) {
   return pathname.startsWith("/avaliar/");
@@ -215,22 +234,22 @@ function RastreamentoDePaginas({
     const rota = normalizarRota(pathname);
 
     const emitir = () => {
-      if (cancelado) return;
+      if (cancelado || lerConsentimento() !== "aceito") return;
 
       if (ga4 && ultimoGoogle.current !== pathname && typeof window.gtag === "function") {
-        const primeira = !campanhaJaMedida;
+        const campanha = campanhaDoPageView(window.location.search, origemDaVisita(), ultimaCampanhaMedida());
         window.gtag("event", "page_view", {
           page_path: rota,
           page_location: localizacaoParaMedicao(
             window.location.origin,
             rota,
             window.location.search,
-            primeira ? origemDaVisita() : null,
-            primeira,
+            campanha?.origem ?? null,
+            campanha !== null,
           ),
           page_title: document.title,
         });
-        campanhaJaMedida = true;
+        if (campanha) registrarCampanhaMedida(campanha.chave);
         ultimoGoogle.current = pathname;
       }
 

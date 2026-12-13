@@ -1,14 +1,8 @@
-import { PaginaEquipamento, metadataDoEquipamento } from "@/components/site/pagina-equipamento";
+import { metadataPagina, PaginaTitan } from "@/components/titan/pagina";
 
-/* Página de pouso de anúncio: "Lavadora ultrassônica". O conteúdo mora em
-   `@/lib/paginas-equipamento`; o desenho, em `PaginaEquipamento`. */
-
-const SLUG = "lavadora-ultrassonica";
-
-export function generateMetadata() {
-  return metadataDoEquipamento(SLUG);
-}
+const slug = "lavadora-ultrassonica";
+export const metadata = metadataPagina(slug);
 
 export default function Page() {
-  return <PaginaEquipamento slug={SLUG} />;
+  return <PaginaTitan slug={slug} />;
 }

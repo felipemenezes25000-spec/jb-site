@@ -8,7 +8,7 @@ import { chromium } from "playwright";
  *
  * A loja antiga permanece no histórico do Git, mas não é uma superfície do
  * produto: suas URLs respondem 410. Este gate mede as páginas que a JB
- * oferece hoje — home, sete landings, conteúdo, páginas legais, 404, a página
+ * oferece hoje — home, 17 landings, conteúdo, páginas legais, 404, a página
  * de 410 e o login do painel — e falha em qualquer violação WCAG 2.2 A/AA que
  * o axe encontrar.
  *
@@ -36,11 +36,21 @@ const ROTAS_FIXAS = [
   ["/", 200],
   ["/autoclave", 200],
   ["/compressor", 200],
-  ["/cadeira-odontologica", 200],
   ["/bomba-de-vacuo", 200],
+  ["/cadeira-odontologica", 200],
   ["/seladora", 200],
   ["/destilador", 200],
   ["/lavadora-ultrassonica", 200],
+  ["/incubadora-biologica", 200],
+  ["/pecas-de-mao", 200],
+  ["/raio-x", 200],
+  ["/ultrassom-profilaxia", 200],
+  ["/fotopolimerizador", 200],
+  ["/amalgamador", 200],
+  ["/equipo", 200],
+  ["/refletor", 200],
+  ["/mocho", 200],
+  ["/articulador", 200],
   ["/central-tecnica", 200],
   ["/cases", 200],
   ["/privacidade", 200],
@@ -93,7 +103,7 @@ async function esperarPagina(pagina) {
   await pagina.waitForTimeout(250);
 }
 
-const navegador = await chromium.launch();
+const navegador = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
 const problemas = [];
 let medicoes = 0;
 
@@ -157,7 +167,7 @@ try {
           let anterior = 0;
           for (const titulo of document.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
             const estilo = getComputedStyle(titulo);
-            if (estilo.display === "none" || estilo.visibility === "hidden") continue;
+            if (!titulo.getClientRects().length || estilo.visibility === "hidden") continue;
             const nivel = Number(titulo.tagName.slice(1));
             if (anterior && nivel > anterior + 1) {
               achados.push(`título pula de h${anterior} para h${nivel}: "${titulo.textContent.trim().slice(0, 60)}"`);
@@ -165,21 +175,15 @@ try {
             anterior = nivel;
           }
 
-          const conversoes = [
-            "abertura", "abertura-segundo",
-            "diagnostico", "diagnostico-segundo",
-            "barra-movel", "barra-movel-segundo",
-            "fechamento", "fechamento-segundo",
-          ];
-          for (const posicao of conversoes) {
-            for (const el of document.querySelectorAll(`a[data-whatsapp="${posicao}"]`)) {
-              const r = el.getBoundingClientRect();
-              const s = getComputedStyle(el);
-              if (r.width === 0 || r.height === 0 || s.display === "none" || s.visibility === "hidden") continue;
-              if (el.closest("[inert]")) continue;
-              if (r.height < 44 || r.width < 44) {
-                achados.push(`WhatsApp ${posicao}: ${Math.round(r.width)}x${Math.round(r.height)}px`);
-              }
+          const conversoes = document.querySelectorAll(
+            'a[data-whatsapp], .btn[data-request], .head-cta[data-contact]',
+          );
+          for (const el of conversoes) {
+            const r = el.getBoundingClientRect();
+            if (!el.getClientRects().length || getComputedStyle(el).visibility === "hidden" || el.closest("[inert]")) continue;
+            if (r.height < 44 || r.width < 44) {
+              const posicao = el.getAttribute("data-whatsapp") || el.getAttribute("aria-label") || el.innerText;
+              achados.push(`CTA ${posicao}: ${Math.round(r.width)}x${Math.round(r.height)}px`);
             }
           }
           return achados;
@@ -200,7 +204,9 @@ try {
             const parada = await pagina.evaluate(() => {
               const el = document.activeElement;
               if (!el || el === document.body) return null;
-              const s = getComputedStyle(el);
+              // O contorno da busca envolve o campo e a lupa no label.
+              const busca = el.closest(".jb-titan label.search:focus-within");
+              const s = getComputedStyle(busca ?? el);
               const r = el.getBoundingClientRect();
               const contorno = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0;
               const sombra = s.boxShadow && s.boxShadow !== "none";

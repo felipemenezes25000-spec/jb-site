@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { PAGINAS_DE_EQUIPAMENTO } from "@/lib/paginas-equipamento";
+import equipamentos from "@/components/titan/equipment.json";
 import { prisma } from "@/lib/prisma";
 import { urlAbsoluta } from "@/lib/seo";
 
@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   /* Uma página por equipamento: é por elas que chega quem busca "conserto de
      autoclave" ou "compressor odontológico". */
-  for (const pagina of PAGINAS_DE_EQUIPAMENTO) {
+  for (const pagina of equipamentos) {
     registrar(`/${pagina.slug}`, { changeFrequency: "monthly", priority: 0.9 });
   }
 

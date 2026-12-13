@@ -14,8 +14,8 @@ import { chromium } from "playwright";
  *     nada nesse caso;
  *   · conteúdo recortado por um ancestral com `overflow: hidden/clip`;
  *   · texto de interface cortado com reticências;
- *   · `h1` e CTA fora da tela, e a primeira dobra do celular sem os dois
- *     atendentes;
+ *   · `h1` e CTA fora da tela, e a primeira dobra do celular sem acesso
+ *     ao atendimento;
  *   · alvo de toque pequeno: 44px nos CTAs de conversão e 24px (WCAG 2.5.8)
  *     em qualquer controle;
  *   · peça essencial escondida por acidente (título, abertura, rodapé);
@@ -30,23 +30,28 @@ import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 
-const ROTAS = [
+const CONVERSAO = new Set([
   "/",
   "/autoclave",
   "/compressor",
-  "/cadeira-odontologica",
   "/bomba-de-vacuo",
+  "/cadeira-odontologica",
   "/seladora",
   "/destilador",
   "/lavadora-ultrassonica",
-  "/central-tecnica",
-  "/cases",
-  "/privacidade",
-  "/termos",
-];
+  "/incubadora-biologica",
+  "/pecas-de-mao",
+  "/raio-x",
+  "/ultrassom-profilaxia",
+  "/fotopolimerizador",
+  "/amalgamador",
+  "/equipo",
+  "/refletor",
+  "/mocho",
+  "/articulador",
+]);
 
-/** Páginas de conversão: a primeira dobra do celular precisa ter título e atendentes. */
-const CONVERSAO = new Set(ROTAS.slice(0, 8));
+const ROTAS = [...CONVERSAO, "/central-tecnica", "/cases", "/privacidade", "/termos"];
 
 const LARGURAS = [
   { width: 320, height: 720, toque: true },
@@ -63,13 +68,6 @@ const LARGURAS = [
 /** Onde a revelação por rolagem é percorrida com movimento ligado. */
 const LARGURAS_DA_REVELACAO = new Set([390, 1440]);
 
-const CONVERSOES = [
-  "abertura", "abertura-segundo",
-  "diagnostico", "diagnostico-segundo",
-  "barra-movel", "barra-movel-segundo",
-  "fechamento", "fechamento-segundo",
-];
-
 async function esperarPagina(pagina) {
   await pagina.waitForLoadState("load");
   /* Página que depende do servidor passa pelo esqueleto do `loading.tsx`, que
@@ -79,10 +77,11 @@ async function esperarPagina(pagina) {
   await pagina.waitForTimeout(200);
 }
 
-function medirLayout({ largura, altura, toque, conversoes, conversao }) {
+function medirLayout({ largura, altura, toque, conversao }) {
   const itens = [];
   const html = document.documentElement;
   const INTENCIONAL = "[data-rolagem-horizontal]";
+  const LEITOR = ".sr-only, .jb-titan .sr, .jb-titan .skip:not(:focus)";
 
   const visivel = (el) => {
     const s = getComputedStyle(el);
@@ -116,7 +115,9 @@ function medirLayout({ largura, altura, toque, conversoes, conversao }) {
   let truncados = 0;
   for (const el of conteudo) {
     if (el.closest(INTENCIONAL) || el.closest("[inert]") || el.closest('[aria-hidden="true"]')) continue;
-    if (!visivel(el)) continue;
+    if (!visivel(el) || el.closest(LEITOR)) continue;
+    // A fotografia de fundo é deliberadamente maior que sua máscara no carrossel.
+    if (el.matches(".jb-titan .hero .gallery picture.scene > img")) continue;
     const r = el.getBoundingClientRect();
     if (alemDaBorda < 8 && (r.left < -2 || r.right > largura + 2)) {
       itens.push({ tipo: "conteudo-fora-da-tela", detalhe: `${nome(el)}: ${Math.round(r.left)}..${Math.round(r.right)}` });
@@ -152,7 +153,7 @@ function medirLayout({ largura, altura, toque, conversoes, conversao }) {
   for (let no = caminhante.nextNode(); no && recortados < 8; no = caminhante.nextNode()) {
     if (!no.textContent.trim()) continue;
     const dono = no.parentElement;
-    if (!dono || dono.closest(".sr-only, script, style, noscript, template, [inert], [aria-hidden='true']")) continue;
+    if (!dono || dono.closest(LEITOR) || dono.closest("script, style, noscript, template, [inert], [aria-hidden='true']")) continue;
     if (dono.closest(INTENCIONAL) || !visivel(dono)) continue;
     let recorte = null;
     for (let pai = dono; pai && pai !== document.body; pai = pai.parentElement) {
@@ -188,7 +189,7 @@ function medirLayout({ largura, altura, toque, conversoes, conversao }) {
     if (truncados >= 8) break;
     const s = getComputedStyle(el);
     if (s.textOverflow !== "ellipsis" || !visivel(el)) continue;
-    if (el.closest("[inert]") || el.closest('[aria-hidden="true"]') || el.closest(".sr-only")) continue;
+    if (el.closest("[inert]") || el.closest('[aria-hidden="true"]') || el.closest(LEITOR)) continue;
     const faixa = document.createRange();
     faixa.selectNodeContents(el);
     const texto = faixa.getBoundingClientRect().width;
@@ -213,17 +214,20 @@ function medirLayout({ largura, altura, toque, conversoes, conversao }) {
   if (!rodape || !visivel(rodape)) itens.push({ tipo: "essencial-oculto", detalhe: "rodapé ausente ou invisível" });
 
   if (conversao) {
-    for (const posicao of ["abertura", "abertura-segundo"]) {
-      const cta = document.querySelector(`a[data-whatsapp="${posicao}"]`);
-      if (!cta || !visivel(cta)) {
-        itens.push({ tipo: "essencial-oculto", detalhe: `CTA ${posicao} ausente ou invisível` });
-        continue;
-      }
-      /* Celular: os dois atendentes na primeira dobra, sem rolar. */
-      if (toque && largura < 768) {
-        const r = cta.getBoundingClientRect();
-        if (r.bottom > altura) {
-          itens.push({ tipo: "primeira-dobra", detalhe: `${posicao} termina em ${Math.round(r.bottom)}px (tela de ${altura}px)` });
+    const inicio = document.querySelector("#inicio");
+    const principal = inicio ? "#inicio [data-request]" : ".equipment-intro [data-request]";
+    const direto = ".head-cta[data-contact]";
+    for (const seletor of [principal, direto, '#contato [data-name="Jeferson"]', '#contato [data-name="Jackson"]']) {
+      const cta = document.querySelector(seletor);
+      if (!cta || !visivel(cta)) itens.push({ tipo: "essencial-oculto", detalhe: `CTA ${seletor} ausente ou invisível` });
+    }
+    // Na ficha, o contato direto abre a escolha dos dois técnicos sem rolar.
+    // A triagem com sintoma fica logo abaixo da imagem e das opções.
+    if (toque && largura < 768) {
+      for (const seletor of ["h1", direto, ...(inicio ? [principal] : [])]) {
+        const r = document.querySelector(seletor)?.getBoundingClientRect();
+        if (r && (r.top < 0 || r.bottom > altura)) {
+          itens.push({ tipo: "primeira-dobra", detalhe: `${seletor}: ${Math.round(r.top)}..${Math.round(r.bottom)}px (tela de ${altura}px)` });
         }
       }
     }
@@ -234,10 +238,10 @@ function medirLayout({ largura, altura, toque, conversoes, conversao }) {
     for (const el of document.querySelectorAll('a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"]')) {
       /* `.sr-only` sem foco é o "pular para o conteúdo": só aparece — com alvo
          de verdade — quando recebe foco, e isso a auditoria de teclado mede. */
-      if (!visivel(el) || el.closest("[inert]") || el.matches(".sr-only")) continue;
+      if (!visivel(el) || el.closest("[inert]") || el.matches(LEITOR)) continue;
       const r = el.getBoundingClientRect();
-      const posicao = el.getAttribute("data-whatsapp") || "";
-      if (conversoes.includes(posicao)) {
+      if (el.matches("a[data-whatsapp], .btn[data-request], .head-cta[data-contact]")) {
+        const posicao = el.getAttribute("data-whatsapp") || el.getAttribute("aria-label") || el.innerText;
         if (r.width < 44 || r.height < 44) {
           itens.push({ tipo: "cta-pequeno", detalhe: `${posicao}: ${Math.round(r.width)}x${Math.round(r.height)}px` });
         }
@@ -273,7 +277,7 @@ async function conferirRevelacao(pagina) {
       window.scrollTo({ top: y, behavior: "instant" });
       await esperar(120);
       const meio = window.innerHeight / 2;
-      for (const el of document.querySelectorAll(".jb-revela")) {
+      for (const el of document.querySelectorAll(".jb-revela, .jb-titan .section > .wrap.reveal")) {
         if (vistos.has(el)) continue;
         const r = el.getBoundingClientRect();
         /* Bloco que já cruzou a linha do meio da tela: entrou pelo menos meia
@@ -287,7 +291,7 @@ async function conferirRevelacao(pagina) {
            `overflow-hidden`) continua presa depois disso. */
         if (opacidade < 0.98) {
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-          await esperar(400);
+          await esperar(800);
           const agora = el.getBoundingClientRect();
           if (agora.top > meio || agora.bottom < meio) continue;
           opacidade = Number(getComputedStyle(el).opacity);
@@ -303,7 +307,7 @@ async function conferirRevelacao(pagina) {
   });
 }
 
-const navegador = await chromium.launch();
+const navegador = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
 const problemas = [];
 let medicoes = 0;
 
@@ -335,7 +339,6 @@ try {
           largura: viewport.width,
           altura: viewport.height,
           toque: viewport.toque,
-          conversoes: CONVERSOES,
           conversao: CONVERSAO.has(rota),
         });
         for (const achado of achados) problemas.push({ rota, largura: viewport.width, ...achado });

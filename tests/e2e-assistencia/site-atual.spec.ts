@@ -3,11 +3,11 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 /* ============================================================================
    E2E do produto público atual: assistência técnica, e só isso
 
-   Cobre a jornada anúncio → landing/home → equipamento → sintoma → situação →
-   cidade → Jeferson ou Jackson → WhatsApp, nas quatro larguras do config
-   (320, 390, 1440 e 1920), mais o que cerca essa jornada: metadados das sete
+   Cobre a jornada anúncio → landing/home → equipamento → sintoma → detalhes →
+   revisão → Jeferson ou Jackson → WhatsApp, nas quatro larguras do config
+   (320, 390, 1440 e 1920), mais o que cerca essa jornada: metadados das 17
    landings, sitemap e robots, 410 da loja removida, admin protegido,
-   consentimento, PageView em navegação SPA e medição do clique.
+   consentimento, PageView por documento e medição do clique.
 
    Medição: a validação final grava identificadores FICTÍCIOS de GA4, Google
    Ads e Meta no banco efêmero, e aqui toda requisição a Google e Meta é
@@ -19,13 +19,23 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
    ============================================================================ */
 
 const LANDINGS = [
-  { rota: "/autoclave", nome: "Autoclave", chave: /autoclave/i, equipamento: "autoclave", defeito: "Não pressuriza" },
-  { rota: "/compressor", nome: "Compressor", chave: /compressor/i, equipamento: "compressor", defeito: "Não liga" },
-  { rota: "/cadeira-odontologica", nome: "Cadeira", chave: /cadeira/i, equipamento: "cadeira", defeito: "Pedal não responde" },
-  { rota: "/bomba-de-vacuo", nome: "Bomba de vácuo", chave: /bomba de vácuo/i, equipamento: "bomba-vacuo", defeito: "Sem sucção" },
-  { rota: "/seladora", nome: "Seladora", chave: /seladora/i, equipamento: "seladora", defeito: "Não sela direito" },
-  { rota: "/destilador", nome: "Destilador", chave: /destilador/i, equipamento: "destilador", defeito: "Não destila" },
-  { rota: "/lavadora-ultrassonica", nome: "Lavadora", chave: /lavadora/i, equipamento: "lavadora", defeito: "Não vibra" },
+  { rota: "/autoclave", nome: "Autoclave", defeito: "Não pressuriza" },
+  { rota: "/compressor", nome: "Compressor odontológico", defeito: "Não liga" },
+  { rota: "/bomba-de-vacuo", nome: "Bomba de vácuo", defeito: "Sem sucção" },
+  { rota: "/cadeira-odontologica", nome: "Cadeira odontológica", defeito: "Não sobe ou não desce" },
+  { rota: "/seladora", nome: "Seladora", defeito: "Não sela direito" },
+  { rota: "/destilador", nome: "Destilador de água", defeito: "Não destila" },
+  { rota: "/lavadora-ultrassonica", nome: "Lavadora ultrassônica", defeito: "Não vibra" },
+  { rota: "/incubadora-biologica", nome: "Incubadora biológica", defeito: "Não liga" },
+  { rota: "/pecas-de-mao", nome: "Peças de mão", defeito: "Perdeu força" },
+  { rota: "/raio-x", nome: "Raio-X odontológico", defeito: "Não liga" },
+  { rota: "/ultrassom-profilaxia", nome: "Ultrassom e profilaxia", defeito: "Não vibra" },
+  { rota: "/fotopolimerizador", nome: "Fotopolimerizador", defeito: "Não liga" },
+  { rota: "/amalgamador", nome: "Amalgamador", defeito: "Não liga" },
+  { rota: "/equipo", nome: "Equipo odontológico", defeito: "Sem ar nos terminais" },
+  { rota: "/refletor", nome: "Refletor odontológico", defeito: "Não acende" },
+  { rota: "/mocho", nome: "Mocho odontológico", defeito: "Assento desce sozinho" },
+  { rota: "/articulador", nome: "Articulador", defeito: "Folga na articulação" },
 ] as const;
 
 const REMOVIDAS = ["/loja", "/carrinho", "/checkout", "/seminovos", "/comparar", "/loja/autoclave-21-litros"] as const;
@@ -74,6 +84,7 @@ async function jsonLd(page: Page) {
   const blocos = await page.locator('script[type="application/ld+json"]').allTextContents();
   return blocos.flatMap((bloco) => {
     const dado = JSON.parse(bloco) as unknown;
+    if (dado && typeof dado === "object" && "@graph" in dado && Array.isArray(dado["@graph"])) return dado["@graph"];
     return Array.isArray(dado) ? dado : [dado];
   }) as { "@type": string | string[] }[];
 }
@@ -121,6 +132,32 @@ async function eventosDaMeta(page: Page) {
 
 const pageViews = (eventos: unknown[][]) => eventos.filter((e) => e[0] === "event" && e[1] === "page_view");
 
+async function escolherTecnico(page: Page, nome: "Jackson" | "Jeferson") {
+  await page.locator(`#assist [data-tech="${nome}"]`).check();
+  const link = page.locator("#wa-triage");
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("target", "_blank");
+  const url = new URL((await link.getAttribute("href")) ?? "");
+  expect(url.origin).toBe("https://wa.me");
+  expect(url.pathname).toBe("/" + (nome === "Jeferson" ? JEFERSON : JACKSON));
+  const mensagem = url.searchParams.get("text");
+  expect(mensagem).toBe(await page.locator("#draft").inputValue());
+  expect(mensagem).toContain(`Olá, ${nome}!`);
+  return mensagem;
+}
+
+async function centralizar(page: Page, seletor: string) {
+  await page.locator(seletor).evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+}
+
+async function validarImagemSocial(page: Page, baseURL: string | undefined, caminho: string) {
+  const og = (await page.locator('meta[property="og:image"]').getAttribute("content")) ?? "";
+  expect(new URL(og).pathname).toBe(caminho);
+  const imagem = await page.request.get(noServidorDoTeste(og, baseURL));
+  expect(imagem.status()).toBe(200);
+  expect(imagem.headers()["content-type"]).toContain("image/webp");
+}
+
 /* ============================================================== jornada */
 
 test.describe("JB assistência — jornada pública atual", () => {
@@ -137,295 +174,246 @@ test.describe("JB assistência — jornada pública atual", () => {
     }, CHAVE_CONSENTIMENTO);
   });
 
-  test("home comunica o problema, a confiança e os dois atendentes", async ({ page }) => {
+  test("home apresenta a assistência, a confiança e os dois técnicos", async ({ page }) => {
     const erros = errosDeConsole(page);
     const resposta = await page.goto("/");
-
     expect(resposta?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Equipamento parou\?\s*A JB assume daqui\./);
+    await expect(page.locator(".jb-titan h1")).toHaveText(/Seu consultório\s*não pode parar\./);
     await expect(page.locator("h1")).toHaveCount(1);
-
-    const provas = page.locator(".jb-hero-provas");
-    await expect(provas.getByText("Todas as marcas", { exact: true })).toBeVisible();
-    await expect(provas.getByText("Orçamento antes da troca", { exact: true })).toBeVisible();
-
-    const jeferson = page.locator('a[data-whatsapp="abertura"]');
-    const jackson = page.locator('a[data-whatsapp="abertura-segundo"]');
-    await expect(jeferson).toBeVisible();
-    await expect(jackson).toBeVisible();
-    await expect(jeferson).toContainText("Jeferson");
-    await expect(jackson).toContainText("Jackson");
-    await expect(jeferson).toHaveAttribute("href", new RegExp(`wa\\.me/${JEFERSON}\\?text=`));
-    await expect(jackson).toHaveAttribute("href", new RegExp(`wa\\.me/${JACKSON}\\?text=`));
-
-    /* Os dois WhatsApps no rodapé, com os números da JB, e nada do fixo
-       desativado — nem link, nem texto, nem dado estruturado. */
-    await expect(page.locator(`footer a[href*="wa.me/${JEFERSON}"]`)).toHaveCount(1);
-    await expect(page.locator(`footer a[href*="wa.me/${JACKSON}"]`)).toHaveCount(1);
+    await expect(page.locator("#inicio")).toContainText("Assistência técnica odontológica");
+    for (const prova of ["Desde 2011", "Orçamento prévio", "Autorizada EVOXX", "São Paulo e região"]) {
+      await expect(page.locator("#autorizada").getByText(prova, { exact: true })).toBeVisible();
+    }
+    for (const [nome, numero] of [["Jeferson", JEFERSON], ["Jackson", JACKSON]]) {
+      const contato = page.locator(`#contato a[data-name="${nome}"]`);
+      await expect(contato).toContainText(nome);
+      await expect(contato).toBeVisible();
+      const destino = new URL((await contato.getAttribute("href")) ?? "");
+      expect(destino.origin + destino.pathname).toBe(`https://wa.me/${numero}`);
+      expect(destino.searchParams.get("text")).toContain(`Olá, ${nome}!`);
+      await expect(page.locator(`footer a[href="tel:+${numero}"]`)).toHaveCount(1);
+    }
     await expect(page.locator(`a[href*="${FIXO_DESATIVADO}"]`)).toHaveCount(0);
     expect(await page.content()).not.toMatch(/3715[\s.-]?6362/);
-
-    /* Nenhum resto de loja na página pública. */
     const texto = (await page.locator("body").innerText()).toLowerCase();
     for (const termo of ["carrinho", "checkout", "frete", "adicionar ao carrinho", "comprar agora"]) {
       expect(texto, termo).not.toContain(termo);
     }
-
     await semVazamentoHorizontal(page);
     expect(erros).toEqual([]);
   });
 
-  test("primeira dobra do celular responde quem é, o problema e com quem falar", async ({ page }, testInfo) => {
+  test("primeira dobra do celular mostra as duas ações e permite contato direto", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "primeira dobra de celular");
     await page.goto("/");
-
-    const altura = page.viewportSize()?.height ?? 0;
-    const titulo = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const principal = await page.locator('a[data-whatsapp="abertura"]').boundingBox();
-    const segundo = await page.locator('a[data-whatsapp="abertura-segundo"]').boundingBox();
-
-    expect(titulo).not.toBeNull();
-    expect((titulo?.y ?? 0) + (titulo?.height ?? 0)).toBeLessThanOrEqual(altura);
-    /* Jeferson e Jackson inteiros na primeira tela, sem rolar. */
-    expect((principal?.y ?? 0) + (principal?.height ?? 0)).toBeLessThanOrEqual(altura);
-    expect((segundo?.y ?? 0) + (segundo?.height ?? 0)).toBeLessThanOrEqual(altura);
-    expect(principal?.height ?? 0).toBeGreaterThanOrEqual(44);
-    expect(segundo?.height ?? 0).toBeGreaterThanOrEqual(44);
-
-    await expect(page.locator(".jb-cabecalho")).toContainText(/Jeferson|Jackson/);
+    for (const seletor of ["#inicio h1", "#inicio [data-request]", "#inicio .actions .line", ".head-cta"]) {
+      await expect(page.locator(seletor)).toBeInViewport({ ratio: 1 });
+    }
+    for (const acao of await page.locator("#inicio .actions a").all()) {
+      expect((await acao.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await page.locator(".head-cta").click();
+    await expect(page.locator("#step-label")).toHaveText("Contato direto");
+    expect(await escolherTecnico(page, "Jackson")).toContain("Vim pelo site");
   });
 
   test("home e landing publicam canonical, Open Graph e JSON-LD próprios", async ({ page, baseURL }) => {
     await page.goto("/");
-    const canonicoHome = await page.locator('link[rel="canonical"]').getAttribute("href");
-    expect(new URL(canonicoHome ?? "").pathname).toBe("/");
-    const ogHome = await page.locator('meta[property="og:image"]').getAttribute("content");
-    expect(ogHome).toMatch(/\/opengraph-image/);
-    expect(tipos(await jsonLd(page))).toEqual(expect.arrayContaining(["Organization", "FAQPage"]));
-
-    const imagem = await page.request.get(noServidorDoTeste(ogHome ?? "", baseURL));
-    expect(imagem.status()).toBe(200);
-    expect(imagem.headers()["content-type"]).toContain("image/png");
-
+    const home = new URL((await page.locator('link[rel="canonical"]').getAttribute("href")) ?? "");
+    expect(home.pathname).toBe("/");
+    await validarImagemSocial(page, baseURL, "/assets/manutencao.webp");
+    expect(tipos(await jsonLd(page))).toEqual(expect.arrayContaining(["LocalBusiness", "WebSite", "FAQPage"]));
     await page.goto("/autoclave");
-    const canonico = await page.locator('link[rel="canonical"]').getAttribute("href");
-    expect(new URL(canonico ?? "").pathname).toBe("/autoclave");
-    expect(new URL(canonico ?? "").origin).toBe(new URL(canonicoHome ?? "").origin);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/autoclave\/opengraph-image/);
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /autoclave/i);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", home.origin + "/autoclave");
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", home.origin + "/autoclave");
   });
 
-  test("diagnóstico fecha os 3 toques e leva contexto para o WhatsApp", async ({ page }) => {
+  test("triagem em quatro etapas preserva dados e edição ao trocar de técnico", async ({ page }) => {
     await page.goto("/");
-
-    await page.getByRole("button", { name: "Autoclave", exact: true }).click();
-    await page.getByRole("button", { name: "Não pressuriza", exact: true }).click();
-    await page.getByRole("button", { name: "Parado, não consigo atender", exact: true }).click();
-    await page.getByLabel(/Cidade da clínica/i).fill("Osasco");
-
-    const principal = page.locator('a[data-whatsapp="diagnostico"]');
-    const segundo = page.locator('a[data-whatsapp="diagnostico-segundo"]');
-    await expect(principal).toBeVisible();
-    await expect(segundo).toBeVisible();
-    await expect(principal).toHaveAttribute("data-equipamento", "autoclave");
-
-    for (const [link, nome, numero] of [
-      [principal, "Jeferson", JEFERSON],
-      [segundo, "Jackson", JACKSON],
-    ] as const) {
-      const href = decodeURIComponent((await link.getAttribute("href")) ?? "");
-      expect(href).toContain(`wa.me/${numero}`);
-      expect(href).toContain(`Olá, ${nome}!`);
-      expect(href).toContain("*Equipamento:* Autoclave");
-      expect(href).toContain("*Problema:* Não pressuriza");
-      expect(href).toContain("parado e não consigo atender");
-      expect(href).toContain("*Cidade:* Osasco");
+    await page.locator("#inicio [data-request]").click();
+    await expect(page.locator("#pick")).toBeVisible();
+    await page.locator("#pick-search").fill("autoclave");
+    await page.locator('#assist [data-eq="autoclave"]').click();
+    await page.locator(".t-options").getByRole("button", { name: "Não pressuriza", exact: true }).click();
+    await expect(page.locator("#t-summary")).toHaveText("Autoclave · Não pressuriza");
+    await page.locator("#t-brand").fill("EVOXX");
+    await page.locator("#t-model").fill("Modelo A");
+    await page.locator("#serial").fill("A-321");
+    await page.locator("#other").fill("Desde ontem, em Osasco");
+    await page.locator(".to-review").click();
+    await expect(page.locator("#wa-triage")).toBeHidden();
+    const mensagem = await escolherTecnico(page, "Jeferson");
+    for (const trecho of ["Equipamento: Autoclave", "Problema: Não pressuriza", "Marca: EVOXX", "Modelo: Modelo A", "Código ou série: A-321", "Desde ontem, em Osasco"]) {
+      expect(mensagem).toContain(trecho);
     }
+    const editado = mensagem + "\nPosso enviar uma foto?";
+    await page.locator("#draft").fill(editado);
+    expect(await escolherTecnico(page, "Jackson")).toBe(editado.replace("Jeferson", "Jackson"));
+    await page.locator("#draft").fill("   ");
+    await expect(page.locator("#wa-triage")).not.toHaveAttribute("href", /./);
+    await expect(page.locator("#t-empty")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#assist")).toBeHidden();
+    await expect(page.locator("#inicio [data-request]")).toBeFocused();
+  });
 
-    /* A triagem organiza; quem envia é a pessoa, dentro do WhatsApp. */
-    await expect(page.locator("#diagnostico").getByText(/Você revisa antes de enviar/i)).toBeVisible();
+  test("catálogo expande, filtra e encontra peças de mão pelo apelido", async ({ page }) => {
+    await page.goto("/");
+    const fichas = page.locator("#equipamentos .card:visible");
+    await page.locator("#expand").click();
+    await expect(fichas).toHaveCount(LANDINGS.length);
+    await page.locator('[data-filter="Esterilização"]').click();
+    await expect(fichas.filter({ hasText: "Autoclave" })).toHaveCount(1);
+    await expect(fichas.filter({ hasText: "Compressor" })).toHaveCount(0);
+    await page.locator("#find").fill("caneta");
+    await expect(fichas).toHaveCount(1);
+    await expect(fichas).toHaveAttribute("data-key", "pecas-de-mao");
+    await fichas.locator(".card-help").click();
+    await expect(page.locator("#prompt")).toHaveText("Peças de mão");
+  });
+
+  test("simulador sincroniza os controles e sinaliza valores fora do intervalo", async ({ page }) => {
+    await page.goto("/");
+    const total = page.locator("#total");
+    await expect(total).toHaveText("36");
+    await page.locator("#patients-number").fill("15");
+    await page.locator("#days").press("ArrowRight");
+    await expect(page.locator("#days-number")).toHaveValue("4");
+    await expect(total).toHaveText("60");
+    await page.locator("#days-number").fill("31");
+    await expect(total).toHaveText("—");
+    await expect(page.locator("#formula")).toContainText("1 a 30 dias");
+    await page.locator("#days-number").fill("1");
+    await expect(total).toHaveText("15");
+    await page.locator("#simulador [data-request]").click();
+    await expect(page.locator("#pick")).toBeVisible();
+  });
+
+  test("visita para infraestrutura leva projeto e local ao WhatsApp", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#infraestrutura [data-request]").click();
+    await page.locator(".t-options").getByText("Reforma ou adaptação", { exact: true }).click();
+    await expect(page.locator("#equipment-id")).toBeHidden();
+    await page.locator("#t-city").fill("Osasco, Centro");
+    await page.locator(".to-review").click();
+    const texto = await escolherTecnico(page, "Jackson");
+    expect(texto).toContain("Projeto: Reforma ou adaptação");
+    expect(texto).toContain("Local: Osasco, Centro");
+    expect(texto).not.toContain("Equipamento:");
   });
 
   for (const landing of LANDINGS) {
     test(`${landing.rota} é uma landing de anúncio completa`, async ({ page, baseURL }) => {
       const erros = errosDeConsole(page);
       const resposta = await page.goto(landing.rota);
-
       expect(resposta?.status()).toBe(200);
-      const h1 = page.getByRole("heading", { level: 1 });
-      await expect(h1).toContainText(landing.nome);
-      await expect(h1).toContainText(/parou\?/i);
       await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(landing.nome);
 
-      /* Os dois atendentes na abertura e no cabeçalho, já com o equipamento. */
-      for (const posicao of ["abertura", "abertura-segundo", "cabecalho", "cabecalho-segundo"]) {
-        await expect(page.locator(`a[data-whatsapp="${posicao}"]`)).toBeVisible();
-      }
-      const abertura = decodeURIComponent(
-        (await page.locator('a[data-whatsapp="abertura"]').getAttribute("href")) ?? "",
-      );
-      expect(abertura).toMatch(new RegExp(`\\*Equipamento:\\* ${landing.nome}`, "i"));
-
-      /* Metadados próprios. */
-      await expect(page).toHaveTitle(landing.chave);
+      const chave = new RegExp(landing.nome, "i");
+      await expect(page).toHaveTitle(chave);
       const descricao = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
-      expect(descricao).toMatch(landing.chave);
+      expect(descricao).toMatch(chave);
       expect(descricao.length).toBeLessThanOrEqual(160);
       const canonico = await page.locator('link[rel="canonical"]').getAttribute("href");
       expect(new URL(canonico ?? "").pathname).toBe(landing.rota);
-      const og = (await page.locator('meta[property="og:image"]').getAttribute("content")) ?? "";
-      expect(og).toContain(`${landing.rota}/opengraph-image`);
-      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", landing.chave);
+      await validarImagemSocial(page, baseURL, "/assets/equip" + landing.rota + ".webp");
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", chave);
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
       const dados = await jsonLd(page);
       expect(tipos(dados)).toEqual(expect.arrayContaining(["Service", "BreadcrumbList", "FAQPage"]));
-      /* A pergunta de marca do equipamento substitui a geral: nada repetido. */
       const faq = dados.find((dado) => dado["@type"] === "FAQPage") as { mainEntity?: { name: string }[] } | undefined;
       const perguntas = (faq?.mainEntity ?? []).map((item) => item.name);
-      expect(perguntas.length).toBeGreaterThan(3);
+      expect(perguntas).toHaveLength(5);
       expect(new Set(perguntas).size).toBe(perguntas.length);
-      expect(perguntas.filter((pergunta) => /marca/i.test(pergunta))).toHaveLength(1);
-
-      const imagem = await page.request.get(noServidorDoTeste(og, baseURL));
-      expect(imagem.status()).toBe(200);
-      expect(imagem.headers()["content-type"]).toContain("image/png");
-
-      /* Cuidados de segurança, sem tutorial de conserto. */
-      const cuidados = (await page.locator('section[aria-labelledby="enquanto-titulo"]').innerText()).toLowerCase();
+      if (landing.rota === "/autoclave") expect(perguntas.filter((p) => /marca/i.test(p))).toHaveLength(1);
+      const cuidados = (await page.locator(".prep").innerText()).toLowerCase();
+      expect(cuidados).toContain("evite abrir o equipamento");
       for (const proibido of ["desmonte o", "abra a carcaça e", "jumper", "bypass", "multímetro", "libere a pressão"]) {
         expect(cuidados, proibido).not.toContain(proibido);
       }
 
       await semVazamentoHorizontal(page);
+      const sintoma = page.locator(".inline-choice").getByRole("button", { name: landing.defeito, exact: true });
+      await sintoma.click();
+      await expect(sintoma).toHaveAttribute("aria-pressed", "true");
+      await page.locator(".equipment-intro [data-request]").click();
+      await expect(page.locator("#t-summary")).toHaveText(landing.nome + " · " + landing.defeito);
+      await page.locator(".to-review").click();
+      const texto = await escolherTecnico(page, "Jeferson");
+      expect(texto).toContain("Equipamento: " + landing.nome);
+      expect(texto).toContain("Problema: " + landing.defeito);
       expect(erros).toEqual([]);
     });
   }
 
-  test("landing leva defeito, situação e cidade para os dois atendentes", async ({ page }) => {
-    await page.goto("/autoclave");
-
-    await page.getByRole("button", { name: "Não pressuriza", exact: true }).click();
-    await page.getByRole("button", { name: "Parado, não consigo atender", exact: true }).click();
-    await page.getByLabel(/Cidade da clínica/i).fill("Barueri");
-
-    for (const [posicao, nome] of [
-      ["abertura", "Jeferson"],
-      ["abertura-segundo", "Jackson"],
-    ] as const) {
-      const href = decodeURIComponent(
-        (await page.locator(`a[data-whatsapp="${posicao}"]`).getAttribute("href")) ?? "",
-      );
-      expect(href).toContain(`Olá, ${nome}!`);
-      expect(href).toContain("*Problema:* Não pressuriza");
-      expect(href).toContain("parado e não consigo atender");
-      expect(href).toContain("*Cidade:* Barueri");
-    }
-  });
-
   test("320px mantém os dois atendentes na mesma linha sem colisão", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "mobile-compact", "extremo específico de 320px");
     await page.goto("/");
-
-    const principal = page.locator('a[data-whatsapp="abertura"]');
-    const segundo = page.locator('a[data-whatsapp="abertura-segundo"]');
-    const [a, b] = await Promise.all([principal.boundingBox(), segundo.boundingBox()]);
-
+    await page.locator(".head-cta").click();
+    const pessoas = page.locator("#assist .t-person");
+    await expect(pessoas).toHaveCount(2);
+    const [a, b] = await Promise.all([pessoas.first().boundingBox(), pessoas.last().boundingBox()]);
     expect(a).not.toBeNull();
     expect(b).not.toBeNull();
     expect(Math.abs((a?.y ?? 0) - (b?.y ?? 0))).toBeLessThan(4);
-    expect((a?.x ?? 0) + (a?.width ?? 0)).toBeLessThanOrEqual((b?.x ?? 0) + 2);
+    expect((a?.x ?? 0) + (a?.width ?? 0)).toBeLessThanOrEqual(b?.x ?? 0);
+    expect((b?.x ?? 0) + (b?.width ?? 0)).toBeLessThanOrEqual(320);
     await semVazamentoHorizontal(page);
   });
 
-  test("desktop usa composição própria, sem virar o celular esticado", async ({ page }, testInfo) => {
+  test("desktop posiciona destaque e texto lado a lado e abre o menu completo", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("desktop"), "composição de desktop");
     await page.goto("/");
-
-    const largura = page.viewportSize()?.width ?? 0;
-    const copy = await page.locator(".jb-hero-copy").boundingBox();
-    const diagnostico = await page.locator(".jb-diagnostico-stage").boundingBox();
-
-    expect(copy).not.toBeNull();
-    expect(diagnostico).not.toBeNull();
-    /* Duas colunas lado a lado, com a triagem à direita e visível sem rolar. */
-    expect(diagnostico?.x ?? 0).toBeGreaterThan((copy?.x ?? 0) + (copy?.width ?? 0) * 0.72);
-    expect(diagnostico?.width ?? 0).toBeGreaterThan(480);
-    expect(diagnostico?.y ?? 0).toBeLessThan(page.viewportSize()?.height ?? 0);
-    /* Linha de leitura controlada: o texto não se espalha pela tela larga. */
-    expect(copy?.width ?? 0).toBeLessThan(largura * 0.55);
-
-    /* O cabeçalho oferece navegação da página e os dois WhatsApps. */
-    await expect(page.getByRole("navigation", { name: "Nesta página" })).toBeVisible();
+    const texto = await page.locator(".hero-text").boundingBox();
+    const destaque = await page.locator(".spotlight").boundingBox();
+    expect(texto).not.toBeNull();
+    expect(destaque).not.toBeNull();
+    expect(destaque?.x ?? 0).toBeGreaterThan((texto?.x ?? 0) + (texto?.width ?? 0));
+    expect(texto?.width ?? 0).toBeLessThan((page.viewportSize()?.width ?? 0) * 0.55);
+    await expect(page.locator(".spotlight")).toBeInViewport();
+    await page.locator("#equip-toggle").click();
+    await expect(page.locator("#equip-menu .menu-cols a")).toHaveCount(LANDINGS.length);
+    await expect(page.locator("#equip-menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#equip-menu")).toBeHidden();
     await semVazamentoHorizontal(page);
   });
 
-  test("barra do celular só aparece longe dos CTAs e preserva a triagem completa", async ({ page }, testInfo) => {
+  test("barra do celular aparece no catálogo, preserva a triagem e recolhe no contato", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "comportamento específico de tela pequena");
     await page.goto("/");
-
-    const barra = page.locator(".jb-barra-movel-premium");
-    /* Com os botões da abertura na tela, a barra não duplica a ação. */
-    await expect(barra).toHaveAttribute("data-visivel", "false");
-
-    await page.getByRole("button", { name: "Autoclave", exact: true }).click();
-    await page.getByRole("button", { name: "Não pressuriza", exact: true }).click();
-    await page.getByRole("button", { name: "Parado, não consigo atender", exact: true }).click();
-    await page.getByLabel(/Cidade da clínica/i).fill("Osasco");
-
-    await page.locator("#equipamentos").scrollIntoViewIfNeeded();
-    await expect(barra).toHaveAttribute("data-visivel", "true");
-    await expect(barra.getByText(/Triagem: Autoclave/i)).toBeVisible();
-
-    const principal = barra.locator('a[data-whatsapp="barra-movel"]');
-    const segundo = barra.locator('a[data-whatsapp="barra-movel-segundo"]');
-    await expect(principal).toBeVisible();
-    await expect(segundo).toBeVisible();
-    await expect(principal).toHaveAttribute("data-equipamento", "autoclave");
-
-    const href = decodeURIComponent((await principal.getAttribute("href")) ?? "");
-    expect(href).toContain("Autoclave");
-    expect(href).toContain("Não pressuriza");
-    expect(href).toContain("parado e não consigo atender");
-    expect(href).toContain("Osasco");
-
-    /* Respeita a área segura: o padding de baixo usa `safe-area-inset-bottom`. */
-    const estilo = await barra.getAttribute("style");
-    expect(estilo).toContain("safe-area-inset-bottom");
-
-    /* No fechamento, com os botões grandes de novo na tela, a barra recolhe. */
-    await page.locator('a[data-whatsapp="fechamento"]').scrollIntoViewIfNeeded();
-    await expect(barra).toHaveAttribute("data-visivel", "false");
+    const barra = page.locator(".quick");
+    await expect(barra).toBeHidden();
+    await centralizar(page, "#equipamentos .catalog-list");
+    await expect(barra).toBeInViewport();
+    await barra.locator("[data-request]").click();
+    await page.locator('#assist [data-eq="autoclave"]').click();
+    await page.locator(".t-options").getByText("Não pressuriza", { exact: true }).click();
+    await page.locator(".to-review").click();
+    expect(await escolherTecnico(page, "Jackson")).toContain("Problema: Não pressuriza");
+    await page.keyboard.press("Escape");
+    await centralizar(page, "#contato");
+    await expect(barra).toBeHidden();
   });
 
-  test("barra da landing carrega defeito e cidade escolhidos na abertura", async ({ page }, testInfo) => {
+  test("barra da ficha no celular mantém o sintoma selecionado", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "comportamento específico de tela pequena");
-    await page.goto("/compressor");
-
-    await page.getByRole("button", { name: "Não liga", exact: true }).click();
-    await page.getByRole("button", { name: "Funciona, mas com falha", exact: true }).click();
-    await page.getByLabel(/Cidade da clínica/i).fill("Guarulhos");
-
-    await page.locator("#como-funciona").scrollIntoViewIfNeeded();
-    const barra = page.locator(".jb-barra-movel-premium");
-    await expect(barra).toHaveAttribute("data-visivel", "true");
-    const href = decodeURIComponent(
-      (await barra.locator('a[data-whatsapp="barra-movel"]').getAttribute("href")) ?? "",
-    );
-    expect(href).toContain("*Equipamento:* Compressor");
-    expect(href).toContain("*Problema:* Não liga");
-    expect(href).toContain("ainda funciona, mas com falha");
-    expect(href).toContain("*Cidade:* Guarulhos");
+    await page.goto("/autoclave");
+    await page.locator(".inline-choice").getByText("Não pressuriza", { exact: true }).click();
+    await centralizar(page, ".related .catalog-list");
+    await page.locator(".quick [data-request]").click();
+    await expect(page.locator("#t-summary")).toHaveText("Autoclave · Não pressuriza");
   });
 
   test("páginas legais não recebem a barra fixa de conversão", async ({ page }, testInfo) => {
     test.skip(!testInfo.project.name.startsWith("mobile"), "comportamento específico de tela pequena");
-
     for (const rota of ["/privacidade", "/termos"]) {
       const resposta = await page.goto(rota);
       expect(resposta?.status()).toBe(200);
-      await expect(page.locator(".jb-barra-movel")).toHaveCount(0);
+      await expect(page.locator(".quick")).toHaveCount(0);
       await page.mouse.wheel(0, 2000);
-      await expect(page.locator(".jb-barra-movel")).toHaveCount(0);
+      await expect(page.locator(".quick")).toHaveCount(0);
     }
   });
 
@@ -490,6 +478,7 @@ test.describe("JB assistência — consentimento e medição", () => {
     await page.waitForTimeout(1200);
     expect(pedidos).toEqual([]);
     expect(await page.evaluate(() => "dataLayer" in window || "fbq" in window)).toBe(false);
+    expect(await page.evaluate(() => sessionStorage.getItem("jb:campanha-medida"))).toBeNull();
 
     /* Recusar também não carrega nada. */
     await aviso.getByRole("button", { name: "Não medir" }).click();
@@ -521,26 +510,44 @@ test.describe("JB assistência — consentimento e medição", () => {
       .poll(async () => (await eventosDaMeta(page)).filter((e) => e[0] === "track" && e[1] === "PageView").length)
       .toBe(1);
 
-    /* Navegação interna do App Router: um PageView novo, sem a campanha. */
-    await page.locator('a[href="/compressor"]').first().click();
+    const gravado = await page.evaluate(() => sessionStorage.getItem("jb:campanha-medida"));
+    expect(gravado).toContain("autoclave-sp");
+    expect(gravado).not.toContain("Cj0teste_1");
+    const chegada = JSON.stringify(await eventosDoGoogle(page)) + JSON.stringify(await eventosDaMeta(page));
+    expect(chegada).not.toContain("ana@clinica");
+    expect(chegada).not.toContain("11999990000");
+
+    /* Âncoras normais carregam um novo documento e novas filas de medição. */
+    await page.locator("#equip-toggle").click();
+    await page.locator('#equip-menu a[href="/compressor"]').click();
     await expect(page).toHaveURL(/\/compressor$/);
-    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(2);
-    const segunda = pageViews(await eventosDoGoogle(page))[1];
+    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
+    const [segunda] = pageViews(await eventosDoGoogle(page));
     expect((segunda[2] as { page_location: string }).page_location).toMatch(/\/compressor$/);
     await expect
       .poll(async () => (await eventosDaMeta(page)).filter((e) => e[0] === "track" && e[1] === "PageView").length)
-      .toBe(2);
+      .toBe(1);
 
-    /* Voltar conta de novo, uma vez. */
     await page.goBack();
     await expect(page).toHaveURL(/\/autoclave/);
-    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(3);
+    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
     await page.waitForTimeout(600);
-    expect(pageViews(await eventosDoGoogle(page))).toHaveLength(3);
+    expect(pageViews(await eventosDoGoogle(page))).toHaveLength(1);
+    expect((await eventosDaMeta(page)).filter((e) => e[0] === "track" && e[1] === "PageView")).toHaveLength(1);
 
     const tudo = JSON.stringify(await eventosDoGoogle(page)) + JSON.stringify(await eventosDaMeta(page));
     expect(tudo).not.toContain("ana@clinica");
     expect(tudo).not.toContain("11999990000");
+
+    /* Uma nova campanha na mesma aba deve ser medida na chegada, uma única vez. */
+    await page.goto("/compressor?utm_source=Google&utm_campaign=Compressor");
+    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
+    const [nova] = pageViews(await eventosDoGoogle(page));
+    expect((nova[2] as { page_location: string }).page_location).toMatch(/\/compressor\?utm_source=google&utm_campaign=compressor$/);
+    await page.reload();
+    await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
+    const [recarregada] = pageViews(await eventosDoGoogle(page));
+    expect((recarregada[2] as { page_location: string }).page_location).toMatch(/\/compressor$/);
   });
 
   test("clique no WhatsApp é intenção de contato, com campos controlados", async ({ page, context }, testInfo) => {
@@ -551,12 +558,13 @@ test.describe("JB assistência — consentimento e medição", () => {
     await aviso.getByRole("button", { name: "Pode medir" }).click();
     await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
 
-    await page.getByRole("button", { name: "Não pressuriza", exact: true }).click();
-    await page.getByRole("button", { name: "Parado, não consigo atender", exact: true }).click();
-    await page.getByLabel(/Cidade da clínica/i).fill("Osasco");
-
+    await page.locator(".inline-choice").getByText("Não pressuriza", { exact: true }).click();
+    await page.locator(".equipment-intro [data-request]").click();
+    await page.locator("#other").fill("Osasco");
+    await page.locator(".to-review").click();
+    expect(await escolherTecnico(page, "Jeferson")).toContain("Osasco");
     const aba = context.waitForEvent("page");
-    await page.locator('a[data-whatsapp="abertura"]').click();
+    await page.locator("#wa-triage").click();
     await (await aba).close();
 
     await expect
@@ -566,10 +574,10 @@ test.describe("JB assistência — consentimento e medição", () => {
     const conversao = google.find((e) => e[0] === "event" && e[1] === "conversion");
     expect((conversao?.[2] as { send_to?: string })?.send_to).toMatch(/^AW-\d+\/[A-Za-z0-9_-]+$/);
     const clique = google.find((e) => e[0] === "event" && e[1] === "whatsapp_click");
-    expect(clique?.[2]).toMatchObject({ etapa: "abertura", categoria: "autoclave", rota: "/autoclave" });
+    expect(clique?.[2]).toMatchObject({ etapa: "diagnostico", categoria: "autoclave", rota: "/autoclave" });
 
     const meta = await eventosDaMeta(page);
-    expect(meta).toContainEqual(["track", "Contact", { content_name: "whatsapp:abertura", content_category: "autoclave" }]);
+    expect(meta).toContainEqual(["track", "Contact", { content_name: "whatsapp:diagnostico", content_category: "autoclave" }]);
 
     /* Nada do que a pessoa escreveu, nem a mensagem, vai para Google ou Meta. */
     const tudo = JSON.stringify(google) + JSON.stringify(meta);
@@ -579,11 +587,12 @@ test.describe("JB assistência — consentimento e medição", () => {
   test("revogar para a medição na hora", async ({ page, context }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "lógica de medição, um projeto basta");
     await isolarTerceiros(context);
-    await page.goto("/");
+    await page.goto("/?utm_campaign=Autoclave");
     let aviso = await exigirMedicao(page);
     await aviso.getByRole("button", { name: "Pode medir" }).click();
     await expect.poll(async () => pageViews(await eventosDoGoogle(page)).length).toBe(1);
 
+    expect(await page.evaluate(() => sessionStorage.getItem("jb:campanha-medida"))).toContain("autoclave");
     await page.getByRole("button", { name: "Cookies e medição" }).click();
     aviso = await avisoDeMedicao(page);
     await aviso.getByRole("button", { name: "Não medir" }).click();
@@ -596,6 +605,7 @@ test.describe("JB assistência — consentimento e medição", () => {
       )
       .toBe(true);
     expect(await eventosDaMeta(page)).toContainEqual(["consent", "revoke"]);
+    await expect.poll(() => page.evaluate(() => sessionStorage.getItem("jb:campanha-medida"))).toBeNull();
   });
 
   test("no celular, o aviso tem prioridade e não cobre a barra do WhatsApp", async ({ page, context }, testInfo) => {
@@ -612,15 +622,15 @@ test.describe("JB assistência — consentimento e medição", () => {
     expect(b?.height ?? 0).toBeGreaterThanOrEqual(44);
     expect(Math.abs((a?.width ?? 0) - (b?.width ?? 0))).toBeLessThan(4);
 
-    await page.locator("#equipamentos").scrollIntoViewIfNeeded();
-    const barra = page.locator(".jb-barra-movel-premium");
-    await expect(barra).toHaveAttribute("data-visivel", "true");
+    await centralizar(page, "#equipamentos .catalog-list");
+    const barra = page.locator(".quick");
+    await expect(barra).toHaveCount(1);
     /* A barra existe, mas fica recolhida enquanto o aviso está aberto. */
     await expect(barra).not.toBeInViewport();
 
     await nao.click();
     await expect(aviso).toHaveCount(0);
     await expect(barra).toBeInViewport();
-    await expect(barra.locator('a[data-whatsapp="barra-movel"]')).toBeVisible();
+    await expect(barra.locator('a[data-request]')).toBeVisible();
   });
 });

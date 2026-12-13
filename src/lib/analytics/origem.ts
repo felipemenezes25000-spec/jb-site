@@ -103,6 +103,20 @@ export function parametrosDeCampanha(busca: string): URLSearchParams {
 }
 
 /**
+ * A primeira campanha medida pode vir da origem guardada se a pessoa aceitou
+ * em outra página. Depois disso, só uma campanha explícita diferente entra.
+ * A chave de sessão contém apenas os três rótulos limpos, nunca o click-id.
+ */
+export function campanhaDoPageView(busca: string, guardada: OrigemDaVisita, ultima: string | null) {
+  const origem = origemDaUrl(busca) ?? (ultima ? null : guardada);
+  const chave = origem && Object.keys(origem).length ? JSON.stringify(origem) : null;
+  if (chave) return chave !== ultima ? { chave, origem } : null;
+  // Links que só informam utm_term ou utm_content também passam pela lista permitida.
+  if (!ultima && parametrosDeCampanha(busca).toString()) return { chave: "utm", origem: null };
+  return null;
+}
+
+/**
  * O `page_location` do PageView: origem + caminho, sem parâmetro arbitrário.
  *
  * A campanha só entra na primeira visualização medida da página — é ela que

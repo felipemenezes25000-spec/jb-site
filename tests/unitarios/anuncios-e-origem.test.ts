@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { envioDoGoogleAds } from "@/lib/analytics/anuncios";
 import {
+  campanhaDoPageView,
   limparRotulo,
   localizacaoParaMedicao,
   origemDaUrl,
@@ -101,6 +102,30 @@ describe("parametrosDeCampanha", () => {
 
   it("fbclid não vai para o page_location", () => {
     expect(parametrosDeCampanha("?fbclid=abc123").toString()).toBe("");
+  });
+});
+
+describe("campanhaDoPageView", () => {
+  const guardada = { fonte: "google", meio: "cpc", campanha: "autoclave" };
+
+  it("atribui o aceite tardio uma vez e não repete a campanha ao navegar ou voltar", () => {
+    const primeira = campanhaDoPageView("", guardada, null);
+    expect(primeira?.origem).toEqual(guardada);
+    const ultima = primeira?.chave ?? null;
+    expect(campanhaDoPageView("", guardada, ultima)).toBeNull();
+    expect(campanhaDoPageView("?utm_source=Google&utm_medium=CPC&utm_campaign=Autoclave", guardada, ultima)).toBeNull();
+  });
+
+  it("aceita nova campanha na mesma aba e nunca persiste a query ou o click-id", () => {
+    const campanha = campanhaDoPageView("?utm_campaign=Compressor&gclid=privado&email=exemplo", guardada, JSON.stringify(guardada));
+    expect(campanha?.origem).toEqual({ campanha: "compressor" });
+    expect(campanha?.chave).toBe(JSON.stringify({ campanha: "compressor" }));
+    expect(campanhaDoPageView("", guardada, campanha?.chave ?? null)).toBeNull();
+  });
+
+  it("não marca visitas diretas e só conserva a plataforma do clique", () => {
+    expect(campanhaDoPageView("?telefone=123", {}, null)).toBeNull();
+    expect(campanhaDoPageView("?gclid=segredo", {}, null)?.chave).toBe(JSON.stringify({ fonte: "google", meio: "cpc" }));
   });
 });
 
