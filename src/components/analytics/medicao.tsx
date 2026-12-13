@@ -20,6 +20,7 @@ import {
 } from "@/lib/analytics/anuncios";
 import { algumDestino, nomesDosDestinos, type DestinosDeMedicao } from "@/lib/analytics/destinos";
 import { campanhaDoPageView, localizacaoParaMedicao, origemDaVisita, registrarOrigem } from "@/lib/analytics/origem";
+import { ouvirEventosDoTitan } from "@/lib/analytics/ponte-titan";
 import { normalizarRota } from "@/lib/analytics/taxonomia";
 import { Botao } from "@/components/ui/button";
 
@@ -62,9 +63,13 @@ export function Medicao({ destinos }: { destinos: DestinosDeMedicao }) {
     setEstado(lerConsentimento());
     const pararConsentimento = ouvirConsentimento(setEstado);
     const pararCliques = ouvirCliquesNoWhatsapp();
+    /* O funil da triagem do site público (iniciar, escolher equipamento,
+       concluir) chega como `jb:analytics` e passa pela mesma `medir`. */
+    const pararTitan = ouvirEventosDoTitan();
     return () => {
       pararConsentimento();
       pararCliques();
+      pararTitan();
     };
   }, []);
 

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
 
 /**
@@ -331,6 +334,11 @@ if (emProducao) {
   });
 }
 
+/** Há FAQ publicada? Lido no build; publicar FAQ exige novo deploy de qualquer forma. */
+const FAQ_PUBLICADA = (
+  JSON.parse(readFileSync(join(process.cwd(), "src/conteudo/perguntas-editoriais.json"), "utf8")) as { status: string; primaryRoute: string }[]
+).some((p) => p.status === "published" && p.primaryRoute === "/perguntas-frequentes");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
 
@@ -379,6 +387,17 @@ const nextConfig: NextConfig = {
    * antigo está em `PageRevision`. O que muda é para onde o endereço leva.
    * 308 preserva o método e diz ao buscador que a mudança é definitiva.
    */
+  /*
+   * `/perguntas-frequentes` só existe com FAQ publicada na biblioteca editorial
+   * (`src/conteudo/perguntas-editoriais.json`). Sem ela, a rota é reescrita para
+   * um caminho inexistente e responde 404 de verdade: o `notFound()` dentro da
+   * página chegaria tarde, depois do esqueleto de carregamento já ter saído com
+   * 200 (soft 404).
+   */
+  async rewrites() {
+    return { beforeFiles: FAQ_PUBLICADA ? [] : [{ source: "/perguntas-frequentes", destination: "/_sem-conteudo/perguntas-frequentes" }], afterFiles: [], fallback: [] };
+  },
+
   async redirects() {
     return REDIRECIONAMENTOS.map(([source, destination]) => ({
       source,
@@ -400,8 +419,10 @@ const nextConfig: NextConfig = {
  * seria redirecionamento indiscriminado, que o Google trata como página
  * inexistente disfarçada. Elas respondem 410 no `src/proxy.ts`.
  *
- * `/empresa` é o endereço herdado do site em PHP; ia para `/sobre`, que agora
- * também virou seção da home. `/solucoes` é o outro item do menu desse site
+ * `/empresa` e `/estrutura` são endereços herdados do site em PHP. Desde
+ * 13/12/2026 levam a `/sobre`, que voltou a ser página própria. `/sobre`,
+ * `/contato` e `/orcamento` saíram desta lista porque viraram páginas reais
+ * (docs/seo/REDIRECT-MAP.csv). `/solucoes` é o outro item do menu desse site
  * (Home, Empresa, Estrutura, Soluções, Contato): é o que o Google conhece do
  * domínio oficial, e não pode cair em 404 no dia da troca.
  */
@@ -409,16 +430,13 @@ const REDIRECIONAMENTOS: [string, string][] = [
   ["/assistencia-tecnica", "/"],
   ["/assistencia-tecnica/:caminho*", "/"],
   ["/sos-equipamento", "/"],
-  ["/orcamento", "/"],
   ["/servicos", "/#equipamentos"],
   ["/servicos/:slug", "/#equipamentos"],
   ["/manutencao-preventiva", "/#equipamentos"],
   ["/planos-de-manutencao", "/#equipamentos"],
-  ["/contato", "/#contato"],
   ["/faq", "/#duvidas"],
-  ["/sobre", "/#autorizada"],
-  ["/estrutura", "/#autorizada"],
-  ["/empresa", "/#autorizada"],
+  ["/estrutura", "/sobre"],
+  ["/empresa", "/sobre"],
   ["/solucoes", "/#equipamentos"],
   ["/solucoes/:caminho*", "/#equipamentos"],
   ["/depoimentos", "/"],

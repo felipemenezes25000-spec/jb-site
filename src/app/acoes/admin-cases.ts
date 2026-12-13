@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { slugDeArtigo, slugDisponivel } from "@/lib/central-tecnica";
 import { impedimentoDoCase } from "@/lib/cases";
 import { exigirEdicao } from "@/lib/permissoes";
 import { prisma } from "@/lib/prisma";
+import { ETIQUETA_CASES } from "@/lib/site-publico";
 
 /* ============================================================================
    Escritas dos cases técnicos
@@ -127,6 +128,11 @@ function revalidar(slug: string) {
   revalidatePath("/admin/cases");
   revalidatePath("/cases");
   revalidatePath(`/cases/${slug}`);
+  /* O rodapé do site público, o sitemap e o llms.txt só listam cases quando
+     há publicação: a etiqueta derruba essa resposta guardada. */
+  updateTag(ETIQUETA_CASES);
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/llms.txt");
 }
 
 export async function criarCase(

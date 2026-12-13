@@ -895,3 +895,50 @@ body:has(.jb-aviso-medicao) .jb-titan .quick {display:none}
 .jb-titan .hero-base .indicators button{min-width:24px}
 @media(max-width:385px){.jb-titan .hero-base .indicators{display:none}}
 @media(max-width:700px){.jb-titan #header .btn.head-cta{min-height:44px;min-width:44px}}
+
+/* ===== SEO e páginas institucionais (13/12/2026) =========================
+   H1 da home com a intenção de busca: a linha "Assistência técnica
+   odontológica em São Paulo" é o eyebrow de antes, agora dentro do título.
+   Ela mantém o desenho do eyebrow (tipo de texto, caixa alta, vermelho). */
+.jb-titan .hero h1 .eyebrow{font-family:var(--text);font-style:normal;text-wrap:wrap}
+/* Resumo das páginas de equipamento: resposta direta, sinais e segurança. */
+.jb-titan .resumo .split{align-items:start}
+.jb-titan .resumo h2+p{margin-top:24px;color:var(--graf-700);line-height:1.6}
+.jb-titan .resumo h3{font-size:clamp(1.2rem,1.6vw,1.65rem);letter-spacing:-.025em}
+.jb-titan .resumo h3:not(:first-child){margin-top:34px}
+.jb-titan .resumo ul{list-style:none;padding:0;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.jb-titan .resumo li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--graf-200);font-weight:660;line-height:1.4}
+.jb-titan .resumo li .ic,.jb-titan .fatos li .ic{color:var(--jb-600);flex-shrink:0;width:20px;height:20px;margin-top:2px}
+.jb-titan .resumo h3+p{margin-top:12px;line-height:1.6;color:var(--graf-700)}
+/* Páginas institucionais: mesma abertura das fichas, com foto editorial. */
+.jb-titan .inst .equipment-intro>p{margin-top:22px;font-size:clamp(1.05rem,1.2vw,1.2rem);line-height:1.6;color:var(--graf-700);max-width:36em}
+.jb-titan .inst .actions{margin-top:32px}
+.jb-titan .inst-foto{min-height:460px}
+.jb-titan .evaluation ul{list-style:none;padding:0;margin-block:38px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw}
+.jb-titan .evaluation li .link{display:inline;min-height:0}
+.jb-titan .fatos{list-style:none;padding:0;margin:0}
+.jb-titan .fatos li{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--graf-200);line-height:1.55;color:var(--graf-700)}
+.jb-titan .fatos li:first-child{padding-top:0}
+.jb-titan .fatos strong{color:var(--ink);font-weight:760}
+.jb-titan .fatos a{color:var(--jb-700);font-weight:700;overflow-wrap:anywhere}
+.jb-titan .fatos a:hover{text-decoration:underline;text-underline-offset:3px}
+.jb-titan .process .link,.jb-titan .infra .link,.jb-titan .evaluation .wrap>.link,.jb-titan .about .link{margin-top:14px;margin-left:6px}
+.jb-titan .prep .visit-note{margin-top:20px}
+.jb-titan .infra .verified h3{font-size:clamp(1.35rem,1.9vw,1.9rem)}
+.jb-titan .infra .verified p+p{margin-top:12px}
+@media(max-width:800px){
+ .jb-titan .inst-foto{min-height:0;height:min(62vw,380px)}
+ .jb-titan .evaluation ul{grid-template-columns:1fr;gap:22px}
+}
+@media(max-width:530px){
+ .jb-titan .resumo ul{grid-template-columns:1fr}
+ .jb-titan .process .link,.jb-titan .infra .link,.jb-titan .evaluation .wrap>.link,.jb-titan .about .link{margin-left:0;display:flex}
+}
+.jb-titan .verified p .link,.jb-titan .fatos .link{display:inline;min-height:0;margin:0}
+/* Perguntas e respostas publicadas da biblioteca editorial (13/12/2026). */
+.jb-titan .perguntas .respostas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 5vw;margin-top:38px}
+.jb-titan .perguntas article{padding-top:18px;border-top:1px solid var(--graf-200);scroll-margin-top:calc(var(--bar) + 20px)}
+.jb-titan .perguntas h3{font-size:clamp(1.15rem,1.5vw,1.5rem);letter-spacing:-.025em;line-height:1.25}
+.jb-titan .perguntas p{margin-top:10px;line-height:1.6;color:var(--graf-700)}
+.jb-titan .inst-lead{margin-top:22px;font-size:clamp(1.05rem,1.2vw,1.2rem);line-height:1.6;color:var(--graf-700);max-width:40em}
+@media(max-width:800px){.jb-titan .perguntas .respostas{grid-template-columns:1fr;gap:26px}}

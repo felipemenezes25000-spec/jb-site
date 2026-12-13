@@ -1,0 +1,105 @@
+{
+ "_sobre": "Texto editorial das páginas de equipamento, lido só no servidor (render.mjs). O catálogo usado no navegador continua em equipment.json. Regras: sem preço, prazo, garantia, marca autorizada além da EVOXX ou instrução de reparo; segurança limitada a interromper o uso, observação externa e manual do fabricante. Revisão técnica humana pendente antes da publicação (docs/seo/CONTENT-PLAN.md).",
+ "autoclave": {
+  "keyword": "autoclave odontológica",
+  "description": "Conserto e manutenção de autoclave odontológica em São Paulo e região. Todas as marcas e assistência autorizada EVOXX. Relate a falha pelo WhatsApp.",
+  "answer": "A JB faz avaliação, manutenção e conserto de autoclaves odontológicas de todas as marcas em São Paulo e região, e é assistência técnica autorizada EVOXX. O atendimento começa pelo WhatsApp: você informa marca, modelo, capacidade e em que etapa do ciclo a falha apareceu. A equipe combina a avaliação na clínica ou na bancada e apresenta o orçamento antes de qualquer troca de peça.",
+  "safety": "Se o ciclo foi interrompido ou terminou com erro, trate o material como não esterilizado até confirmar o processo pelos protocolos da clínica. Não force a abertura da porta enquanto houver pressão ou temperatura elevada e siga o manual do fabricante para desligar o aparelho."
+ },
+ "compressor": {
+  "keyword": "compressor odontológico",
+  "description": "Manutenção preventiva e conserto de compressor odontológico em São Paulo e região. Perda de pressão, ruído ou água no ar? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB faz manutenção preventiva e corretiva de compressores odontológicos de todas as marcas em São Paulo e região. Na triagem, conte quantas cadeiras o compressor abastece, se a pressão caiu em uma sala ou em todas e desde quando o ruído ou o ciclo de liga e desliga mudou. A avaliação define o reparo, e o orçamento vem antes da troca de peças.",
+  "safety": "Se houver cheiro de queimado, ruído metálico, óleo ou água saindo na linha de ar, desligue o compressor como o manual indica e não use o ar nos instrumentos até a avaliação. Além das rotinas que o manual atribui ao usuário, não abra o equipamento nem mexa em válvulas e pressostatos."
+ },
+ "bomba-de-vacuo": {
+  "keyword": "bomba de vácuo odontológica",
+  "description": "Conserto de bomba de vácuo odontológica em São Paulo e região. Sucção fraca, ruído ou vazamento? A JB avalia a causa antes de apresentar o orçamento.",
+  "answer": "A JB avalia e conserta bombas de vácuo e sistemas de sucção odontológica em São Paulo e região. Como a perda de sucção pode começar em pontos diferentes do sistema, a triagem pergunta em quais cadeiras a sucção mudou, se houve ruído ou vazamento e se a bomba chega a ligar. A equipe investiga a causa antes de indicar reparo ou troca.",
+  "safety": "Se a bomba aquecer, fizer ruído forte, desarmar o disjuntor ou vazar, desligue-a conforme o manual e evite religá-la várias vezes seguidas. Não abra o equipamento nem desmonte a tubulação de sucção, que conduz fluidos contaminados."
+ },
+ "cadeira-odontologica": {
+  "keyword": "cadeira odontológica",
+  "description": "Manutenção e conserto de cadeira odontológica em São Paulo e região: movimento, pedal, refletor e equipo. Avaliação no consultório e orçamento prévio.",
+  "answer": "A JB faz manutenção e conserto de cadeiras odontológicas de todas as marcas em São Paulo e região, incluindo falhas de movimento, pedal, refletor e equipo ligados à cadeira. Em geral a avaliação começa no consultório, porque a cadeira fica instalada na sala. Se algum componente precisar ir à bancada, a equipe combina a retirada com a clínica e apresenta o orçamento antes de trocar peças.",
+  "safety": "Se a cadeira se mover sozinha, parar no meio do movimento ou vazar água ou óleo, não atenda pacientes nela até a avaliação. Desligue a cadeira pela chave indicada no manual e não abra as tampas do comando."
+ },
+ "seladora": {
+  "keyword": "seladora odontológica",
+  "description": "Conserto de seladora odontológica em São Paulo e região. Selagem aberta, papel queimado ou aparelho que não esquenta? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB avalia e conserta seladoras usadas na embalagem de instrumentos para esterilização, em São Paulo e região. Informe o modelo e mande, se tiver, uma foto da faixa de selagem sem etiquetas de identificação: ela ajuda a equipe a entender se o problema está no aquecimento ou na selagem. Depois da avaliação, a JB apresenta o orçamento antes de qualquer troca de peça.",
+  "safety": "Embalagem com selagem aberta, irregular ou queimada não deve seguir para a autoclave: refaça a embalagem conforme o protocolo da clínica. Se a seladora superaquecer ou soltar cheiro de queimado, desligue-a da tomada e aguarde esfriar antes de qualquer manuseio."
+ },
+ "destilador": {
+  "keyword": "destilador de água odontológico",
+  "description": "Conserto de destilador de água para consultório odontológico em São Paulo e região. Não destila, vaza ou não desliga sozinho? Peça a avaliação da JB.",
+  "answer": "A JB faz manutenção e conserto de destiladores de água usados em consultórios e centrais de esterilização em São Paulo e região. Na triagem, conte se o aparelho parou de produzir água, se a produção diminuiu, se ele não desligou no fim do ciclo ou onde apareceu um vazamento. A equipe combina a avaliação na clínica ou na bancada e orça o serviço antes de trocar peças.",
+  "safety": "Se o destilador não desligar sozinho, ferver sem produzir água ou vazar, desligue-o da tomada e espere esfriar: a água e as superfícies podem estar muito quentes. Não use a água produzida enquanto houver dúvida sobre o funcionamento."
+ },
+ "lavadora-ultrassonica": {
+  "keyword": "lavadora ultrassônica odontológica",
+  "description": "Conserto de lavadora ultrassônica odontológica em São Paulo e região. Cuba que não vibra, não aquece ou vaza? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB avalia e conserta lavadoras ultrassônicas, as cubas de limpeza de instrumentos, em São Paulo e região. Informe a capacidade da cuba, se ela deixou de vibrar, de aquecer ou de completar o ciclo e qualquer aviso do painel. Falhas no aparelho de profilaxia usado junto à cadeira têm página própria, em ultrassom e profilaxia.",
+  "safety": "Não ligue a lavadora com a cuba vazia nem coloque as mãos no líquido durante o funcionamento, e desconecte o aparelho da tomada antes de esvaziá-lo. Se houver vazamento por baixo da cuba, interrompa o uso até a avaliação."
+ },
+ "incubadora-biologica": {
+  "keyword": "incubadora biológica",
+  "description": "Conserto de incubadora biológica para controle da esterilização em São Paulo e região. Não aquece, apaga ou mostra erro? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB avalia e conserta incubadoras de indicadores biológicos usadas no controle da esterilização, em São Paulo e região. Descreva as luzes e avisos, o momento em que a falha apareceu e o modelo do aparelho. A avaliação confirma a causa antes de qualquer orçamento de reparo.",
+  "safety": "Enquanto houver dúvida sobre o aquecimento da incubadora, não use o resultado dos indicadores biológicos para liberar cargas: siga o protocolo da clínica e as instruções do fabricante do indicador."
+ },
+ "pecas-de-mao": {
+  "keyword": "peças de mão odontológicas",
+  "description": "Manutenção de peças de mão odontológicas em São Paulo: alta rotação, contra-ângulo, peça reta e micromotor. Perda de força ou ruído? Fale com a JB.",
+  "answer": "A JB faz manutenção e conserto de peças de mão de todas as marcas em São Paulo e região: canetas de alta rotação, contra-ângulos, peças retas e micromotores. Liste cada peça com marca, modelo e sintoma, como perda de força, ruído, vibração, falta de spray ou aquecimento. A equipe registra o serviço de cada instrumento e apresenta o orçamento antes da troca de componentes.",
+  "safety": "Peça de mão que aquece, vibra demais ou perdeu o spray não deve ser usada em pacientes até a avaliação, porque o aquecimento pode causar lesões. Não desmonte o cabeçote nem troque rolamentos por conta própria; faça limpeza e lubrificação só como o fabricante indica."
+ },
+ "raio-x": {
+  "keyword": "raio-X odontológico",
+  "description": "Assistência técnica para raio-X odontológico em São Paulo e região. Comando, painel ou braço com falha? Fale com a JB sem enviar dados de pacientes.",
+  "answer": "A JB presta assistência técnica a aparelhos de raio-X odontológico em São Paulo e região, em falhas de comando, painel, alimentação e braço articulado. Informe o modelo, o tipo de instalação e o texto ou código exibido no comando, sem radiografias nem dados de pacientes. A equipe considera a instalação ao combinar o atendimento.",
+  "safety": "Se o aparelho disparar sem comando, não encerrar a exposição, mostrar erro ou o braço não sustentar a posição, interrompa o uso e siga o manual do fabricante e as regras de proteção radiológica da clínica. Não abra o cabeçote: ele contém componentes de alta tensão."
+ },
+ "ultrassom-profilaxia": {
+  "keyword": "ultrassom e profilaxia odontológica",
+  "description": "Conserto de ultrassom e profilaxia odontológica em São Paulo e região. Perda de potência, sem irrigação ou jato falhando? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB faz manutenção e conserto de aparelhos de ultrassom odontológico e de profilaxia em São Paulo e região, independentes ou integrados ao equipo. Na triagem, diga qual função falhou, como vibração, potência, irrigação, jato ou pedal, e se o aparelho é combinado. A equipe leva essa configuração em conta ao combinar o local da avaliação.",
+  "safety": "Sem irrigação, não use o ultrassom em pacientes, porque a ponta pode aquecer. Se houver vazamento de água ou de pó, desligue o aparelho e feche o fornecimento de água e ar como o manual indica antes de limpar."
+ },
+ "fotopolimerizador": {
+  "keyword": "fotopolimerizador",
+  "description": "Conserto de fotopolimerizador em São Paulo e região. Não carrega, luz fraca ou desliga antes do tempo? A JB avalia antes de orçar bateria ou peças.",
+  "answer": "A JB avalia e conserta fotopolimerizadores em São Paulo e região, com falhas de carga, bateria, comando, temporizador ou emissão de luz. Informe se o modelo usa cabo ou base de carga e quais indicadores estavam acesos quando a falha apareceu. A equipe confirma a causa na avaliação antes de orçar uma troca de bateria ou componente.",
+  "safety": "Luz fraca ou que desliga antes do tempo pode comprometer a polimerização das restaurações. Na dúvida, interrompa o uso até a avaliação e não abra o aparelho nem a bateria: baterias danificadas podem aquecer."
+ },
+ "amalgamador": {
+  "keyword": "amalgamador odontológico",
+  "description": "Conserto de amalgamador odontológico em São Paulo e região. Não mistura, para antes do tempo ou faz ruído? O orçamento vem depois da avaliação.",
+  "answer": "A JB faz manutenção e conserto de amalgamadores em São Paulo e região, em falhas para ligar, iniciar ou concluir a mistura, de temporizador e de ruído anormal. Informe o tempo selecionado, o que o visor mostrava e se a falha acontece em todos os ciclos ou só em alguns. O valor depende da causa, da mão de obra e das peças, e o orçamento vem depois da avaliação.",
+  "safety": "Se a cápsula se soltar, o braço vibrar de forma anormal ou o aparelho parar no meio da mistura, desligue-o da tomada mantendo a tampa fechada. Cápsulas danificadas devem ser descartadas conforme as regras de resíduos de mercúrio da clínica."
+ },
+ "equipo": {
+  "keyword": "equipo odontológico",
+  "description": "Manutenção de equipo odontológico em São Paulo e região: falta de ar ou água nos terminais, seringa tríplice, spray e mangueiras. Fale com a JB.",
+  "answer": "A JB faz manutenção e conserto de equipos odontológicos em São Paulo e região: falta de ar ou água nos terminais, seringa tríplice, spray, mangueiras e comandos. Liste os instrumentos afetados, diga se faltou ar, água ou ambos e se outras salas tiveram a mesma falha. Essa informação ajuda a equipe a separar um problema do equipo de um problema no compressor ou na rede.",
+  "safety": "Se uma mangueira vazar, estourar ou soltar do terminal, feche o registro de água e ar indicado no manual antes de qualquer limpeza e não use o terminal afetado em pacientes até a avaliação."
+ },
+ "refletor": {
+  "keyword": "refletor odontológico",
+  "description": "Conserto de refletor odontológico em São Paulo e região. Luz que pisca, não acende ou braço que cede? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB avalia e conserta refletores odontológicos em São Paulo e região, instalados na cadeira, na parede ou no teto: luz que não acende, pisca ou varia de intensidade, comando que não responde e braço que cede. Não é preciso saber qual lâmpada comprar, porque a marca e o modelo bastam para o primeiro contato.",
+  "safety": "Se o braço ou o cabeçote cederem sobre a área do paciente, interrompa o uso até a avaliação. Desligue o refletor antes de qualquer limpeza e não troque lâmpadas ou placas com o aparelho ligado ou ainda quente."
+ },
+ "mocho": {
+  "keyword": "mocho odontológico",
+  "description": "Manutenção de mocho odontológico em São Paulo e região. Assento que desce sozinho, rodízio travado ou encosto solto? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB faz manutenção e conserto de mochos odontológicos em São Paulo e região, com problemas de regulagem de altura, assento que desce sozinho, encosto solto, rodízios travados e base instável. Uma foto lateral do mocho, que mostre assento, coluna e base, ajuda a identificar o modelo antes da avaliação.",
+  "safety": "Se o assento descer sozinho, a base balançar ou o encosto estiver solto, deixe de usar o mocho até a avaliação para evitar quedas. Não desmonte a coluna de regulagem, que pode ter mola ou pistão sob pressão."
+ },
+ "articulador": {
+  "keyword": "articulador odontológico",
+  "description": "Manutenção de articulador odontológico em São Paulo e região. Folga, trava que não fixa ou ajuste que não se mantém? Fale com a JB pelo WhatsApp.",
+  "answer": "A JB faz manutenção de articuladores odontológicos em São Paulo e região, com folgas, travas que não fixam, ajustes que não se mantêm e componentes danificados. Mesmo sem saber o modelo, uma descrição da parte que perdeu o ajuste já permite iniciar a triagem, e a avaliação define o serviço antes de qualquer orçamento de substituição.",
+  "safety": "Um articulador com folga ou ajuste que não se mantém pode distorcer o registro dos modelos. Até a avaliação, confira os registros com a equipe clínica ou de laboratório antes de usá-lo em casos novos."
+ }
+}

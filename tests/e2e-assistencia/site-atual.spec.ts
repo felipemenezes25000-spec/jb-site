@@ -38,6 +38,15 @@ const LANDINGS = [
   { rota: "/articulador", nome: "Articulador", defeito: "Folga na articulação" },
 ] as const;
 
+/** Páginas institucionais do renderizador público, com o H1 esperado. */
+const INSTITUCIONAIS = [
+  ["/sobre", /Assistência técnica odontológica/],
+  ["/contato", /Fale com a JB/],
+  ["/orcamento", /Como funciona o orçamento/],
+  ["/infraestrutura-odontologica", /Água e esgoto para consultório odontológico/],
+  ["/assistencia-autorizada-evoxx", /Assistência técnica autorizada EVOXX/],
+] as const;
+
 const REMOVIDAS = ["/loja", "/carrinho", "/checkout", "/seminovos", "/comparar", "/loja/autoclave-21-litros"] as const;
 
 const JEFERSON = "5511963417994";
@@ -417,11 +426,63 @@ test.describe("JB assistência — jornada pública atual", () => {
     }
   });
 
+  for (const [rota, titulo] of INSTITUCIONAIS) {
+    test(`${rota} tem H1, canonical, JSON-LD e os dois técnicos`, async ({ page }) => {
+      const erros = errosDeConsole(page);
+      const resposta = await page.goto(rota);
+      expect(resposta?.status(), rota).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveText(titulo);
+      const canonical = new URL((await page.locator('link[rel="canonical"]').getAttribute("href")) ?? "");
+      expect(canonical.pathname).toBe(rota);
+      expect(tipos(await jsonLd(page))).toEqual(expect.arrayContaining(["LocalBusiness", "WebSite", "BreadcrumbList"]));
+      for (const numero of [JEFERSON, JACKSON]) {
+        await expect(page.locator(`#contato a[href^="https://wa.me/${numero}"]`)).toHaveCount(1);
+      }
+      await expect(page.locator(`a[href*="${FIXO_DESATIVADO}"]`)).toHaveCount(0);
+      if (rota === "/assistencia-autorizada-evoxx") {
+        /* A credencial aponta para a lista oficial do fabricante, não para um selo. */
+        await expect(page.locator('main a[href^="https://evoxx.com.br/assistencia/"]').first()).toBeVisible();
+      }
+      await semVazamentoHorizontal(page);
+      expect(erros).toEqual([]);
+    });
+  }
+
+  test("perguntas frequentes sem item publicado respondem 404 de verdade", async ({ request }) => {
+    /* A biblioteca editorial ainda não tem FAQ publicada: a rota não pode
+       devolver 200 com página vazia (soft 404). */
+    const resposta = await request.get("/perguntas-frequentes");
+    expect(resposta.status()).toBe(404);
+  });
+
+  test("endereços do site em PHP levam à página equivalente", async ({ request }) => {
+    for (const antigo of ["/empresa", "/estrutura"]) {
+      const resposta = await request.get(antigo, { maxRedirects: 0 });
+      expect(resposta.status(), antigo).toBe(308);
+      expect(new URL(resposta.headers()["location"] ?? "", "http://origem.test").pathname).toBe("/sobre");
+    }
+  });
+
+  test("llms.txt sai da mesma fonte do site e só lista páginas canônicas", async ({ request }) => {
+    const resposta = await request.get("/llms.txt");
+    expect(resposta.status()).toBe(200);
+    expect(resposta.headers()["content-type"]).toContain("text/plain");
+    const texto = await resposta.text();
+    expect(texto.startsWith("# JB Soluções Odontológicas")).toBe(true);
+    for (const rota of ["/autoclave", "/sobre", "/infraestrutura-odontologica", "/privacidade"]) {
+      expect(texto).toContain(`${rota})`);
+    }
+    expect(texto).not.toMatch(/\/(admin|api|avaliar)\b/);
+    expect(texto).not.toMatch(/3715[\s.-]?6362/);
+  });
+
   test("sitemap e robots descrevem só o site de assistência", async ({ page }) => {
     const sitemap = await page.request.get("/sitemap.xml");
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
     for (const landing of LANDINGS) expect(xml).toContain(`${landing.rota}</loc>`);
+    for (const [rota] of INSTITUCIONAIS) expect(xml).toContain(`${rota}</loc>`);
     for (const rota of REMOVIDAS) expect(xml).not.toContain(`${rota}</loc>`);
     /* Rota fixa não ganha data inventada: só o que vem de publicação real. */
     expect(xml).not.toMatch(/<loc>[^<]*\/autoclave<\/loc>\s*<lastmod>/);

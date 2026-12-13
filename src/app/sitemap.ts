@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import equipamentos from "@/components/titan/equipment.json";
+import { paginasPublicas } from "@/components/titan/render.mjs";
 import { prisma } from "@/lib/prisma";
 import { urlAbsoluta } from "@/lib/seo";
 
@@ -31,16 +31,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     mapa.set(caminho, { url: urlAbsoluta(caminho), ...entrada });
   };
 
-  registrar("/", { changeFrequency: "weekly", priority: 1 });
-
-  /* Uma página por equipamento: é por elas que chega quem busca "conserto de
-     autoclave" ou "compressor odontológico". */
-  for (const pagina of equipamentos) {
-    registrar(`/${pagina.slug}`, { changeFrequency: "monthly", priority: 0.9 });
+  /* As páginas do renderizador público, na mesma lista que alimenta o
+     `llms.txt`: home, uma página por equipamento (é por elas que chega quem
+     busca "conserto de autoclave" ou "compressor odontológico"), as páginas
+     institucionais e as legais. Uma rota nova do renderizador entra aqui sem
+     ninguém lembrar de cadastrar. */
+  const prioridade = { home: 1, equipamento: 0.9, institucional: 0.6, legal: 0.2 } as const;
+  const frequencia = { home: "weekly", equipamento: "monthly", institucional: "monthly", legal: "yearly" } as const;
+  for (const pagina of paginasPublicas()) {
+    const tipo = pagina.kind as keyof typeof prioridade;
+    registrar(`/${pagina.slug}`, { changeFrequency: frequencia[tipo], priority: prioridade[tipo] });
   }
-
-  registrar("/privacidade", { changeFrequency: "yearly", priority: 0.2 });
-  registrar("/termos", { changeFrequency: "yearly", priority: 0.2 });
 
   try {
     const [cases, artigos] = await Promise.all([

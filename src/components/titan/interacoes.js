@@ -135,10 +135,10 @@ listen(document,'click',ev=>{
  const a=ev.target.closest('a[href]')
  if(!a)return
  if(a.hostname==='wa.me'){
-  const name={'/5511963417994':'jeferson','/5511986038421':'jackson'}[a.pathname]
-  if(!name)return
+  // O nome de quem atende vem do próprio link (painel), não de um número fixo no código.
+  const name=(a.dataset.name||'').toLocaleLowerCase('pt-BR')
   track('whatsapp_click',{source:a.dataset.source})
-  track('whatsapp_'+name,{source:a.dataset.source})
+  if(name)track('whatsapp_'+name,{source:a.dataset.source})
  }else if(a.protocol==='mailto:')track('email_clicked')
  else if(a.protocol==='tel:')track('phone_clicked')
  else if(a.matches('.inspect,.card-help,.spotlight,#equip-menu a,.caption a:not([data-request])')){

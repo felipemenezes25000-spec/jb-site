@@ -93,6 +93,28 @@ export async function centralTemPublicacao(): Promise<boolean> {
   }
 }
 
+/** Cases técnicos publicados. */
+export const ETIQUETA_CASES = "cases";
+
+/**
+ * Há case técnico publicado?
+ *
+ * Mesma regra da Central: o rodapé do site só aponta para `/cases` quando há
+ * atendimento publicado do outro lado. Sem banco, o link continua, porque a
+ * própria página de cases sabe mostrar o estado vazio com `noindex`.
+ */
+export async function casesTemPublicacao(): Promise<boolean> {
+  "use cache";
+  cacheTag(ETIQUETA_CASES);
+  cacheLife("hours");
+  try {
+    const publicados = await prisma.techCase.count({ where: { status: "publicado" } });
+    return publicados > 0;
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Quantos anos desde o "em atividade desde" das configurações.
  *

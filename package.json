@@ -35,7 +35,10 @@
     "conteudo:migrar": "tsx scripts/migrar-conteudo-institucional.ts --aplicar",
     "pautas:prever": "tsx scripts/carregar-pautas.ts",
     "pautas:carregar": "tsx scripts/carregar-pautas.ts --aplicar",
-    "db:vitrine": "tsx scripts/verificar-ambiente.ts seed-demo && tsx prisma/seed-vitrine.ts"
+    "db:vitrine": "tsx scripts/verificar-ambiente.ts seed-demo && tsx prisma/seed-vitrine.ts",
+    "perguntas:importar": "tsx scripts/perguntas-importar.ts",
+    "perguntas:revisar": "tsx scripts/perguntas-revisar.ts",
+    "indexnow": "tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

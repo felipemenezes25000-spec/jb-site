@@ -54,6 +54,13 @@ export const EVENTOS = [
   // contato direto
   "whatsapp_click",
   "phone_click",
+  "email_click",
+  // triagem do site público (renderizador Titan, `@/lib/analytics/ponte-titan`)
+  "triage_started",
+  "triage_completed",
+  "equipment_selected",
+  "equipment_filter_used",
+  "infrastructure_quote_requested",
 
   // preventiva
   "downtime_calculated",

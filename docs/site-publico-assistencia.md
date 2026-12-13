@@ -240,3 +240,15 @@ Cobertura:
 - responsividade em `320`, `360`, `390`, `430`, `768`, `1024`, `1280`, `1440` e `1920px`: rolagem lateral real, conteúdo fora da tela mesmo sem barra de rolagem, texto recortado por ancestral com `overflow` escondido, texto com reticências, alvo de 24px em todo controle e 44px nos CTAs de conversão, peças essenciais visíveis, os dois atendentes na primeira dobra do celular e revelação por rolagem que não pode congelar abaixo de 100% (390 e 1440, com movimento ligado).
 
 Configuração externa que o código não resolve está listada em **Medição** (GA4 e Meta).
+
+## SEO, páginas institucionais e biblioteca editorial (13/12/2026)
+
+Desde 13/12/2026 o site público é servido pelo renderizador Titan (`src/components/titan/`). Partes desta página que descrevem componentes React antigos (`CabecalhoSite`, `TituloConserto`, `acabamento.css` da home) valem só para Central Técnica e cases, que ainda usam o layout `_layout.tsx`. Detalhes em `docs/seo/README.md`.
+
+- **Identidade:** nome, WhatsApps, endereço, horário, e-mail, ano de início e credenciais vêm do painel por `src/lib/empresa-publica.ts`, em toda página e no JSON-LD (`@id` `/#jb`). Não escreva telefone ou endereço à mão no Titan.
+- **Rotas institucionais:** `/sobre`, `/contato`, `/orcamento` (com a seção de garantia), `/infraestrutura-odontologica` e `/assistencia-autorizada-evoxx` (esta só existe com credencial de fonte oficial). `/empresa` e `/estrutura` levam a `/sobre`.
+- **Fichas:** cada uma ganhou o bloco "resumo" (resposta direta, sinais que pedem avaliação, quando interromper o uso), em `conteudo-equipamentos.json`. Segurança continua limitada a interromper o uso e seguir o manual; nada de reparo.
+- **H1 da home:** "Assistência técnica odontológica em São Paulo" (no desenho do eyebrow) + "Seu consultório não pode parar.".
+- **Biblioteca de perguntas:** 270 minutas em `src/conteudo/perguntas-editoriais.json`, todas fora do ar até passar por `pnpm perguntas:revisar` (revisor real, data real, zero bloqueio). Só o publicado aparece, como H3 com âncora na rota de destino; `/perguntas-frequentes` só existe com FAQ publicada.
+- **`llms.txt`** é gerado por `src/app/llms.txt/route.ts`, da mesma fonte do sitemap. **IndexNow** existe desligado (`INDEXNOW_KEY`).
+- **Medição:** o funil da triagem do Titan (`jb:analytics`) chega ao GA4 pela ponte `src/lib/analytics/ponte-titan.ts`, com consentimento.

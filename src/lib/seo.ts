@@ -2,6 +2,7 @@ import { createElement } from "react";
 import type { Metadata } from "next";
 
 import type { SettingsMap } from "@/lib/settings";
+import { idDaEmpresa } from "@/lib/empresa-publica";
 import { resolverOrigem } from "@/lib/site-url";
 
 /**
@@ -174,57 +175,6 @@ export function telefoneInternacional(valor: string | null | undefined) {
 }
 
 /**
- * O telefone da empresa no JSON-LD: o fixo das configurações (`telefone`),
- * quando houver. Sem ele — o caso desde 06/11/2026, quando o fixo foi
- * desativado —, o WhatsApp principal.
- */
-function telefonePrincipal(s: SettingsMap) {
-  return telefoneInternacional(s.telefone) ?? telefoneInternacional(s.whatsapp);
-}
-
-/**
- * Os dois WhatsApps como pontos de contato; número vazio, curto ou repetido
- * fica de fora.
- */
-function pontosDeContato(s: SettingsMap) {
-  const numeros = [s.whatsapp, s.whatsapp_alternativo]
-    .map(telefoneInternacional)
-    .filter((numero, i, todos): numero is string => !!numero && todos.indexOf(numero) === i);
-  if (numeros.length === 0) return undefined;
-  return numeros.map((telephone) => ({
-    "@type": "ContactPoint",
-    telephone,
-    contactType: "customer service",
-    areaServed: "BR",
-    availableLanguage: "Portuguese",
-  }));
-}
-
-function redes(s: SettingsMap) {
-  const lista = [s.facebook, s.instagram, s.linkedin, s.youtube]
-    .map((url) => (url ?? "").trim())
-    .filter((url) => /^https?:\/\//i.test(url));
-  return lista.length ? lista : undefined;
-}
-
-function enderecoPostal(s: SettingsMap): DadosJsonLd | undefined {
-  const rua = limpo(s.endereco_logradouro);
-  const bairro = limpo(s.endereco_bairro);
-  const cidade = limpo(s.endereco_cidade);
-  if (!rua && !cidade) return undefined;
-
-  return {
-    "@type": "PostalAddress",
-    // PostalAddress não tem campo de bairro; ele entra no logradouro
-    streetAddress: [rua, bairro].filter(Boolean).join(" — ") || undefined,
-    addressLocality: cidade,
-    addressRegion: limpo(s.endereco_uf),
-    postalCode: limpo(s.endereco_cep),
-    addressCountry: "BR",
-  };
-}
-
-/**
  * "Segunda a sexta, das 8h às 18h30" → "Mo-Fr 08:00-18:30".
  * O campo é texto livre no painel: quando não dá para ler com segurança, sai
  * do JSON-LD em vez de virar um horário inventado.
@@ -245,48 +195,10 @@ export function horarioSchema(texto: string | null | undefined) {
   return `${dias} ${pad(faixa[1], faixa[2])}-${pad(faixa[3], faixa[4])}`;
 }
 
-export function organizacaoJsonLd(s: SettingsMap): DadosJsonLd {
-  return {
-    "@context": CONTEXTO,
-    "@type": "Organization",
-    "@id": `${SITE_URL}/#organizacao`,
-    name: s.empresa_nome,
-    url: SITE_URL,
-    logo: urlAbsoluta("/marca/jb-logo.png"),
-    description: limpo(s.empresa_resumo),
-    email: limpo(s.email),
-    telephone: telefonePrincipal(s),
-    contactPoint: pontosDeContato(s),
-    foundingDate: /^\d{4}$/.test(s.empresa_desde.trim()) ? s.empresa_desde.trim() : undefined,
-    address: enderecoPostal(s),
-    sameAs: redes(s),
-  };
-}
-
-export function localNegocioJsonLd(s: SettingsMap): DadosJsonLd {
-  return {
-    "@context": CONTEXTO,
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/#local`,
-    name: s.empresa_nome,
-    url: SITE_URL,
-    image: urlAbsoluta("/marca/jb-logo.png"),
-    description: limpo(s.empresa_resumo),
-    email: limpo(s.email),
-    telephone: telefonePrincipal(s),
-    address: enderecoPostal(s),
-    openingHours: horarioSchema(s.horario),
-    /* A área de atendimento vem das configurações quando a JB a declarou; só
-       na falta dela caímos na cidade do endereço. Listar cidade onde não há
-       cobertura é o erro que o escopo proíbe — e ele custa visita perdida. */
-    areaServed: limpo(s.area_atendimento)
-      ? { "@type": "AdministrativeArea", name: s.area_atendimento.trim() }
-      : limpo(s.endereco_cidade)
-        ? { "@type": "City", name: s.endereco_cidade }
-        : undefined,
-    sameAs: redes(s),
-  };
-}
+/* A entidade da JB (`LocalBusiness`, `@id` `/#jb`) mora em `@/lib/empresa-publica`,
+   a fonte única usada pelo site público inteiro. As versões antigas
+   (`#organizacao` e `#local`) saíram em 13/12/2026: duas identidades para a
+   mesma empresa confundiam o grafo. */
 
 export type CondicaoSeo = "novo" | "seminovo" | "usado" | "recondicionado";
 
@@ -508,7 +420,7 @@ export function servicoJsonLd(servico: ServicoSeo): DadosJsonLd {
     url,
     description: servico.descricao ? textoLimpo(servico.descricao, 300) : undefined,
     serviceType: limpo(servico.tipo) ?? servico.nome,
-    provider: { "@type": "Organization", name: servico.prestador, url: SITE_URL },
+    provider: { "@type": "LocalBusiness", "@id": idDaEmpresa(SITE_URL), name: servico.prestador, url: `${SITE_URL}/` },
     areaServed: area ? { "@type": "City", name: area } : undefined,
     // sem preço fechado o serviço é sob orçamento — não se inventa valor
     offers:
@@ -567,10 +479,14 @@ export function artigoJsonLd(artigo: ArtigoSeo): DadosJsonLd {
     dateModified: artigo.revisadoEm ? artigo.revisadoEm.toISOString() : undefined,
     author: autor ? { "@type": "Person", name: autor } : undefined,
     reviewedBy: revisor ? { "@type": "Person", name: revisor } : undefined,
+    /* Mesmo `@id` da entidade das demais páginas: o artigo pertence à JB do
+       grafo do site, não a uma segunda organização. */
     publisher: {
-      "@type": "Organization",
+      "@type": "LocalBusiness",
+      "@id": idDaEmpresa(SITE_URL),
       name: artigo.editor,
-      "@id": `${SITE_URL}/#organizacao`,
+      url: `${SITE_URL}/`,
+      logo: urlAbsoluta("/assets/jb-logo.png"),
     },
   };
 }
